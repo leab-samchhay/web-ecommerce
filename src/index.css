@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* គោរពអ្នកប្រើដែលបិទ animation ក្នុងប្រព័ន្ធ */
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+}
