@@ -1,14 +1,12 @@
-
-import './App.css'
-import AppRoute from './apps/appAdmin/AppRoute'
+import "./App.css";
+import AppRoute from "./apps/AppRoute";
 
 function App() {
-
   return (
     <>
-      <AppRoute/>
+      <AppRoute />
     </>
-  )
+  );
 }
 
-export default App
+export default App;

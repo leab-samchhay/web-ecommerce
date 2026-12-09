@@ -24,6 +24,7 @@ type NavItem = {
 const mainMenu: NavItem[] = [
     { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={20} /> },
     { label: "Products", to: "/dashboard/product", icon: <Package size={20} /> },
+    { label: "Category", to: "/dashboard/category", icon: <Package size={20} /> },
     { label: "Sales", to: "/sale", icon: <ShoppingCart size={20} /> },
     { label: "Purchases", to: "/purchase", icon: <ShoppingBag size={20} /> },
     { label: "Customers", to: "/customer", icon: <Users size={20} /> },

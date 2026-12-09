@@ -98,7 +98,7 @@ const MainLayout = () => {
 
                 {/* Page Content */}
                 <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-5 ">
-                    <div key={pathname} className=" p-5 page-enter mx-auto w-full max-w-7xl bg-white shadow-sm border-1 border-black/10 h-156 rounded-lg">
+                    <div key={pathname} className="overflow-auto px-5 page-enter mx-auto w-full max-w-7xl bg-white shadow-sm border-1 border-black/10 h-156 rounded-lg">
                         <Outlet />
                     </div>
                 </main>
