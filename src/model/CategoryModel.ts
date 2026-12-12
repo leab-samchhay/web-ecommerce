@@ -1,7 +1,7 @@
 export interface CategoryModel {
-    Id: number;
-    Name: string;
-    Slug: string;
-    Description: string;
-    IsActive: boolean;
+    id: number;
+    name: string;
+    slug: string;
+    description: string;
+    isActive: boolean;
 }

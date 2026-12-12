@@ -8,6 +8,7 @@ import ProductsPage from "../pages/storePages/ProductsPage";
 import CartPage from "../pages/storePages/CartPage";
 import HomePage from "../pages/storePages/HomePage";
 import CategoryList from "../pages/adminPages/category/CategoryList";
+import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
 
 const AppRoute = () => {
   return (
@@ -17,6 +18,7 @@ const AppRoute = () => {
           <Route index element={<Dashboard />} />
           <Route path="product" element={<ProductList />} />
           <Route path="category" element={<CategoryList/>} />
+          <Route path="productImage" element={<ProductImageList/>} />
         </Route>
       </Route>
 

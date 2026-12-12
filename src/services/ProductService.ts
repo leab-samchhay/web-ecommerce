@@ -10,20 +10,21 @@ export const ProductService = {
         return await apiClient.get(`${END_POINT}?page=${page}&pageSize=${pageSize}`);
     },
 
+    getProductAll : async() : Promise<PagedResponse<ProductModel[]>> => {
+        return await apiClient.get(`${END_POINT}`);
+    },
+
     postProduct : async(data : Omit<ProductModel,"id">) : Promise <ApiResponse<ProductModel>> => {
         return await apiClient.post(`${END_POINT}`,data);
     },
 
     putProduct : async (data : ProductModel) : Promise <ApiResponse<ProductModel>> => {
-        return await apiClient.put(`${END_POINT}?id=${data.id}`,data);
+        return await apiClient.put(`${END_POINT}/${data.id}`,data);
     },
 
     deleteProduct : async (id : number) : Promise <ApiResponse<ProductModel>> => {
         return await apiClient.delete(`${END_POINT}/${id}`);
     },
 
-    // deleteBuilding: async(id: number): Promise<ApiResponse<Building>> =>{
-    //     return await apiClient.delete(`${END_POINT}?id=${id}`);
-    // },
 
 }

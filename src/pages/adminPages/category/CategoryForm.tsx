@@ -1,171 +1,130 @@
-import React, { useEffect, useRef } from "react";
-import { Form, Input, Modal, Switch } from "antd";
+import React, { useEffect, useState } from "react";
+import { Button, Input, message, Switch } from "antd";
 import type { CategoryModel } from "../../../model/CategoryModel";
-import type { CategoryPayload } from "../../../services/CategoryService";
+import { CategoryService } from "../../../services/CategoryService";
+
+const { TextArea } = Input;
 
 interface CategoryFormProps {
     open: boolean;
-    initialData: CategoryModel | null;
-    loading?: boolean;
-    onSubmit: (values: CategoryPayload) => Promise<void>;
-    onCancel: () => void;
+    modal: CategoryModel | null;
+    onClose: () => void;
+    onSuccess: () => void;
 }
 
-const toSlug = (value: string): string =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+const emptyCategory: CategoryModel = {
+    id: 0,
+    name: "",
+    slug: "",
+    description: "",
+    isActive: true,
+};
 
-const CategoryForm: React.FC<CategoryFormProps> = ({
-  open,
-  initialData,
-  loading = false,
-  onSubmit,
-  onCancel,
-}) => {
-  const [form] = Form.useForm<CategoryPayload>();
-  const slugTouchedRef = useRef(false);
-  const isEditMode = Boolean(initialData);
+const CategoryForm: React.FC<CategoryFormProps> = ({ open, modal, onClose, onSuccess }) => {
+    const [form, setForm] = useState<CategoryModel>(emptyCategory);
+    const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-      if (!open) return;
+    // Sync modal prop into form state whenever modal opens or selected category changes
+    useEffect(() => {
+        if (open) {
+            setForm(modal ? { ...modal } : emptyCategory);
+        }
+    }, [open, modal]);
 
-      if (initialData) {
-          slugTouchedRef.current = true;
-          form.setFieldsValue({
-              Name: initialData.Name,
-              Slug: initialData.Slug,
-              Description: initialData.Description ?? "",
-              IsActive: initialData.IsActive,
-          });
-      } else {
-          slugTouchedRef.current = false;
-          form.resetFields();
-          form.setFieldsValue({
-              Name: "",
-              Slug: "",
-              Description: "",
-              IsActive: true,
-          });
-      }
-  }, [open, initialData, form]);
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
 
-  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!isEditMode && !slugTouchedRef.current) {
-          form.setFieldValue("Slug", toSlug(e.target.value));
-      }
-  };
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
 
-  const handleSlugChange = () => {
-      slugTouchedRef.current = true;
-  };
+        try {
+            setLoading(true);
+            if (form.id > 0) {
+                await CategoryService.putCategory(form);
+                message.success("Category updated successfully");
+            } else {
+                const payload = {
+                    name: form.name,
+                    slug: form.slug,
+                    description: form.description,
+                    isActive: form.isActive,
+                };
 
-  const handleOk = async () => {
-      try {
-          const values = await form.validateFields();
-          await onSubmit({
-              Name: values.Name.trim(),
-              Slug: values.Slug.trim().toLowerCase(),
-              Description: (values.Description ?? "").trim(),
-              IsActive: Boolean(values.IsActive),
-          });
-      } catch {
-          // Ant Design Form renders validation errors inline
-      }
-  };
+                await CategoryService.postCategory(payload);
+                message.success("Category created successfully");
+            }
+            onSuccess();
+            onClose();
+        } catch (err) {
+            console.error("Save category error:", err);
+            message.error("Failed to save category");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-  return (
-      <Modal
-          title={isEditMode ? "Edit Category" : "Add Category"}
-          open={open}
-          onOk={() => void handleOk()}
-          onCancel={onCancel}
-          okText={isEditMode ? "Update" : "Create"}
-          confirmLoading={loading}
-          maskClosable={!loading}
-          closable={!loading}
-          cancelButtonProps={{ disabled: loading }}
-          forceRender
-      >
-          <Form<CategoryPayload>
-              form={form}
-              layout="vertical"
-              className="mt-4"
-              initialValues={{
-                  Name: "",
-                  Slug: "",
-                  Description: "",
-                  IsActive: true,
-              }}
-          >
-              <Form.Item
-                  label="Name"
-                  name="Name"
-                  rules={[
-                      { required: true, whitespace: true, message: "Please enter category name." },
-                      { max: 100, message: "Name cannot exceed 100 characters." },
-                  ]}
-              >
-                  <Input
-                      placeholder="e.g. Electronics"
-                      onChange={handleNameChange}
-                      disabled={loading}
-                  />
-              </Form.Item>
-
-              <Form.Item
-                  label="Slug"
-                  name="Slug"
-                  rules={[
-                      { required: true, whitespace: true, message: "Please enter category slug." },
-                      {
-                          pattern: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-                          message: "Slug must contain only lowercase letters, numbers, and hyphens.",
-                      },
-                      { max: 120, message: "Slug cannot exceed 120 characters." },
-                  ]}
-              >
-                  <Input
-                      placeholder="e.g. electronics"
-                      onChange={handleSlugChange}
-                      disabled={loading}
-                  />
-              </Form.Item>
-
-              <Form.Item
-                  label="Description"
-                  name="Description"
-                  rules={[
-                      { max: 500, message: "Description cannot exceed 500 characters." },
-                  ]}
-              >
-                  <Input.TextArea
-                      rows={3}
-                      placeholder="Optional category description..."
-                      showCount
-                      maxLength={500}
-                      disabled={loading}
-                  />
-              </Form.Item>
-
-              <Form.Item
-                  label="Status"
-                  name="IsActive"
-                  valuePropName="checked"
-              >
-                <Switch
-                  checkedChildren="Active"
-                  unCheckedChildren="Inactive"
-                  disabled={loading}
+    return (
+        <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+                <label htmlFor="name" className="block mb-1">Name</label>
+                <Input
+                    id="name"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    placeholder="Input name"
+                    required
                 />
-              </Form.Item>
-          </Form>
-      </Modal>
-  );
+            </div>
+
+            <div>
+                <label htmlFor="slug" className="block mb-1">Slug</label>
+                <Input
+                    id="slug"
+                    name="slug"
+                    value={form.slug}
+                    onChange={handleChange}
+                    placeholder="Input slug"
+                    required
+                />
+            </div>
+
+            <div>
+                <label htmlFor="description" className="block mb-1">Description</label>
+                <TextArea
+                    rows={3}
+                    name="description"
+                    id="description"
+                    value={form.description}
+                    onChange={handleChange}
+                    placeholder="Enter category description"
+                    maxLength={500}
+                />
+            </div>
+
+            <div>
+                <label htmlFor="isActive" className="block mb-1">Status</label>
+                <Switch
+                    id="isActive"
+                    checked={form.isActive}
+                    checkedChildren="Active"
+                    unCheckedChildren="Inactive"
+                    onChange={(checked) => setForm((prev) => ({ ...prev, isActive: checked }))}
+                />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-gray-200">
+                <Button onClick={onClose} disabled={loading}>
+                    Cancel
+                </Button>
+                <Button type="primary" htmlType="submit" loading={loading}>
+                    {form.id > 0 ? "Update" : "Create"}
+                </Button>
+            </div>
+        </form>
+    );
 };
 
 export default CategoryForm;

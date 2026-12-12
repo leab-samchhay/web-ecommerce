@@ -6,12 +6,16 @@ import { ProductService } from '../../../services/ProductService';
 import type { PagedResponse } from '../../../api/pageResponse';
 import { Button, Popconfirm, Space } from 'antd';
 import { Pencil, Search, Trash2 } from "lucide-react";
+import { Modal } from 'antd';
+import ProductForm from './ProductForm';
 
 
 
 const ProductList: React.FC = () => {
     const [paginationData, setPaginationData] = useState<PagedResponse<ProductModel>>();
     const [loading, setLoading] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectRecoard,setSelectRecoard] = useState<ProductModel | null> (null);
 
     const fetchData = async (page: number = 1, pageSize: number = 10) => {
         setLoading(true);
@@ -25,6 +29,21 @@ const ProductList: React.FC = () => {
         }
     };
 
+    const handleAdd = () => {
+        setSelectRecoard(null);
+        setIsModalOpen(true);
+    };
+
+    const handleEdit = (record: ProductModel) => {
+        setSelectRecoard(record);
+        setIsModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setIsModalOpen(false);
+        setSelectRecoard(null);
+    };
+
     const handleDelete = async (id: number) => {
         try {
             setLoading(true);
@@ -32,10 +51,17 @@ const ProductList: React.FC = () => {
 
             if (res?.success !== false) {
                 message.success(res?.message || 'Product deleted successfully');
-                await fetchData(
-                    paginationData?.pageNumber ?? 1,
-                    paginationData?.pageSize ?? 10,
-                );
+
+                const currentPage = paginationData?.pageNumber ?? 1;
+                const currentPageSize = paginationData?.pageSize ?? 10;
+                const isLastItemOnPage = (paginationData?.data?.length ?? 0) === 1;
+
+                const nextPage =
+                    isLastItemOnPage && currentPage > 1
+                        ? currentPage - 1
+                        : currentPage;
+
+                await fetchData(nextPage, currentPageSize);
             } else {
                 message.error(res?.message || 'Failed to delete product');
             }
@@ -128,7 +154,23 @@ const ProductList: React.FC = () => {
     return (
         <div className="relative">
 
-            <div className="sticky top-0 z-50 flex h-15 items-center justify-between bg-white px-2 py-5 mb-0">
+            <Modal
+                title={selectRecoard ? "Edit Product" : "Add New Product"}
+                open={isModalOpen}
+                onCancel={handleCloseModal}
+                footer={null}
+            >
+                <ProductForm
+                    open={isModalOpen}
+                    modal={selectRecoard}
+                    onClose={handleCloseModal}
+                    onSuccess={() =>
+                        fetchData(paginationData?.pageNumber ?? 1, paginationData?.pageSize ?? 10)
+                    }
+                />
+            </Modal>
+
+            <div className="sticky top-0 z-30 flex h-15 items-center justify-between bg-white px-2 py-5 mb-0">
                 <p className="text-base font-medium m-0">Product List</p>
                 <div className='flex items-center gap-3' >
                     <Input.Search
@@ -136,17 +178,17 @@ const ProductList: React.FC = () => {
                         // value={searchInput}
                         placeholder="Search category name or slug..."
                         prefix={<Search size={16} className="text-slate-400" />}
-                        onChange={(e) => setSearchInput(e.target.value)}
-                        onSearch={(value) =>
-                            setFilters((prev) => ({
-                                ...prev,
-                                search: value.trim(),
-                                page: 1,
-                            }))
-                        }
+                        // onChange={(e) => setSearchInput(e.target.value)}
+                        // onSearch={(value) =>
+                        //     setFilters((prev) => ({
+                        //         ...prev,
+                        //         search: value.trim(),
+                        //         page: 1,
+                        //     }))
+                        // }
                         className="w-64"
                     />
-                    <Button type="primary">Add New</Button>
+                    <Button onClick={handleAdd} type="primary">Add New</Button>
                 </div>
                
             </div>
