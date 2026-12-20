@@ -9,16 +9,25 @@ import CartPage from "../pages/storePages/CartPage";
 import HomePage from "../pages/storePages/HomePage";
 import CategoryList from "../pages/adminPages/category/CategoryList";
 import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
+import WishlistsList from "../pages/adminPages/wishlists/WishlistsList";
+import LoginPage from "../pages/auth/LoginPage";
+import AdminRoute from "./AdminRoute";
 
 const AppRoute = () => {
   return (
+
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
       <Route element={<ProtecedRoute />}>
-        <Route path="/dashboard" element={<MainLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="product" element={<ProductList />} />
-          <Route path="category" element={<CategoryList/>} />
-          <Route path="productImage" element={<ProductImageList/>} />
+        <Route element={<AdminRoute allowedRoles={["SuperAdmin", "Admin", "Manager"]} />}>
+          <Route path="/dashboard" element={<MainLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="product" element={<ProductList />} />
+            <Route path="category" element={<CategoryList />} />
+            <Route path="productImage" element={<ProductImageList />} />
+            <Route path="wishlists" element={<WishlistsList />} />
+          </Route>
         </Route>
       </Route>
 

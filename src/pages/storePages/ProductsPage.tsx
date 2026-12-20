@@ -1,12 +1,150 @@
+import { useCallback, useEffect, useState } from "react";
+import {extractApiErrorMessage,ProductImageService,resolveProductImageUrl} from "../../services/ProductImageService";
+import { message, Pagination } from "antd";
+import type { ProductImageModel } from "../../model/ProductImageModel";
+import type { PagedResponse } from "../../api/pageResponse";
+import { VscHeart, VscHeartFilled } from "react-icons/vsc";
 
 const ProductsPage = () => {
-    return (
-        <div>
-            <div>ProductsPage</div>
-            <div>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Reiciendis, nihil veritatis? Ad, itaque, sunt tenetur eveniet obcaecati veniam optio quis sit asperiores modi error harum vitae maiores nostrum, est porro laudantium quos consequatur laborum reiciendis illo velit sequi totam! Expedita ipsam id praesentium nobis consequatur voluptatibus sint ad nemo quaerat distinctio in deleniti, modi eius aperiam error quisquam possimus! Aut nisi debitis repellat possimus nihil quae nostrum quos. Consequatur quidem eveniet saepe harum, minima commodi perspiciatis porro hic amet! Delectus voluptates quae nemo perferendis earum ipsum, rem nesciunt excepturi dicta voluptas optio veritatis repellendus doloribus corrupti praesentium quos deleniti dolor, aut sunt a architecto minus. Aliquam non veniam rerum sit mollitia vero recusandae, hic iusto tenetur, fugiat ipsa possimus incidunt iure accusamus fuga quidem quos illo! Hic quo accusamus assumenda dolorem aspernatur voluptates perspiciatis fuga expedita repellat aperiam? Reiciendis delectus illum provident maiores. Distinctio recusandae deserunt ut voluptatibus nesciunt nemo ipsam sunt doloremque repellendus dolor. Atque illum ipsam sunt fugit sequi architecto earum necessitatibus, molestias, alias quod, est harum? Fuga maxime tempore quas vel, nostrum dicta deleniti veritatis illo exercitationem nesciunt atque ullam voluptatem doloribus voluptates sint molestiae quibusdam iusto, corrupti eos molestias aliquam, perferendis impedit! Sit, voluptate? Perspiciatis numquam beatae animi atque incidunt voluptatem laborum cumque repellat nemo earum. Vel animi repellendus consequuntur tempore magni consectetur, aliquam nihil, quasi distinctio explicabo ut corrupti in quam quo soluta autem. Magnam mollitia facilis quisquam quibusdam incidunt! Ipsum doloremque modi exercitationem, esse doloribus sapiente nemo quasi, odio vel repudiandae explicabo suscipit harum dolorum, neque incidunt nam laudantium provident cumque perferendis porro odit obcaecati numquam assumenda. Quas tenetur, optio at beatae quam in, mollitia, corporis aspernatur expedita voluptatibus eos ratione cupiditate minus. Fugiat, asperiores maxime, alias expedita excepturi voluptatum quisquam officia voluptatem blanditiis veritatis, possimus quod. Delectus rem vero a ipsum labore dolores repudiandae ipsam harum itaque fugiat, voluptate, omnis aspernatur impedit provident recusandae cumque sapiente eos pariatur consectetur quas iure voluptates. Molestiae molestias cumque tempora enim? Dolorem sit cupiditate, dolor quas natus culpa voluptatem nostrum officiis fugiat suscipit ipsum repellendus iusto aut reiciendis beatae unde eaque maiores ea? Voluptates architecto doloribus, quod explicabo minus quae nisi labore. Nobis, modi sequi at iusto cupiditate atque laudantium sed est vero quasi voluptatem, facilis maiores voluptas recusandae dicta delectus, qui magnam. Voluptatibus porro fugiat nesciunt consectetur magnam ea tempora. Deleniti, quibusdam suscipit. Porro culpa rem assumenda, enim cumque pariatur aperiam reiciendis inventore veniam provident dolorum eos quam deserunt aliquid voluptates nihil, necessitatibus voluptatibus, nisi mollitia recusandae totam sequi maxime! Incidunt saepe est vero sapiente! Quas sunt, aspernatur, repudiandae corporis quibusdam fuga minus dolorum praesentium laborum ducimus asperiores velit adipisci vel! Qui quos, iste, eius, tempore blanditiis illo nisi facere dolorem doloribus dolore ratione sunt numquam provident? Nulla pariatur consequuntur veniam ullam sapiente inventore quidem vitae ea velit quaerat ad nobis deleniti animi, aliquid sint fugit commodi in necessitatibus repellendus facilis? Assumenda error iusto quos impedit perferendis rem, labore quas nulla perspiciatis ullam accusantium debitis laboriosam, numquam a cumque ex quo blanditiis quisquam eaque obcaecati. Beatae?</div>
-            <div>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Similique earum iure maxime fugiat labore hic voluptas nulla! Optio, fugiat provident inventore atque ut porro, ipsum quam cum non fugit dolorum facere deleniti architecto illum exercitationem iure rerum officiis molestias ad. Quam fugiat provident dolore labore quia aspernatur doloribus numquam, iusto inventore ex molestias quod minima. Sequi, explicabo unde quidem, obcaecati placeat architecto dolorum nostrum dignissimos aliquid aspernatur modi amet at perferendis eaque. Dignissimos fugiat, ea saepe modi temporibus maiores et qui ex numquam. Doloribus rerum, voluptatibus sunt est soluta commodi voluptate dolorum neque aperiam eius quas, accusamus, saepe iusto natus temporibus enim. Vitae consequuntur quisquam numquam aperiam illum temporibus saepe laborum asperiores neque. Voluptatum eligendi quibusdam voluptates odit sint! Saepe, aperiam nulla officia, dignissimos commodi quos sit at maiores enim, error dolorem quis quod assumenda sunt incidunt in! Omnis at rerum dolorem saepe nostrum eius quibusdam praesentium voluptas. Fugit, iste? Eum veniam eveniet, harum repellat placeat quos corporis deserunt ullam a provident laudantium dolor dicta natus. Doloremque expedita cupiditate illo architecto, labore ad amet, suscipit molestias magnam iste fugit vel ut sunt voluptas delectus autem maiores eum illum, aliquam voluptatum reiciendis numquam minima vero? Obcaecati reprehenderit autem error! Cupiditate ex alias non earum hic debitis beatae? Sunt, dolorem totam distinctio architecto reprehenderit, dolor est eius, repellendus rem enim ratione! Earum reiciendis eligendi adipisci laborum iste amet molestiae. Asperiores expedita, magnam deserunt, assumenda aliquid, maiores ad obcaecati alias non commodi eius! In perferendis vel maiores sequi error? Eligendi dolores maiores nemo nulla optio aspernatur iste, incidunt ab nisi dignissimos harum exercitationem sequi similique aut officia illum, eum dolore a? Amet, nam laboriosam vero eveniet eaque dolorum aliquid fuga inventore expedita ipsum similique iusto eligendi alias commodi dicta culpa optio labore harum exercitationem a iste minima reprehenderit impedit! Dolorem reiciendis quod dolore sequi, necessitatibus ducimus provident explicabo doloremque ratione asperiores. Aut distinctio reiciendis eos a mollitia? Aliquid at natus ipsa hic reprehenderit quidem, repellat quisquam esse nulla id harum sint minima, delectus molestias vel saepe obcaecati illum ipsam in quae sit repellendus quas aliquam similique. Harum explicabo cumque ipsa ipsam magnam pariatur quia quidem aperiam est sequi aspernatur, deleniti officiis labore reiciendis corrupti minus quibusdam facere. Culpa consectetur adipisci alias magnam? Velit, natus perferendis. Nam quasi eius commodi ea accusamus ipsa nostrum sapiente, quibusdam et quisquam culpa aut quaerat vitae veritatis hic aspernatur corporis magni itaque debitis reiciendis cupiditate voluptatibus impedit est. Quam, officiis enim odio, rerum debitis facere dolor, placeat voluptatibus error architecto ipsa consectetur aperiam. Unde omnis deserunt aliquid ab sint, adipisci sed laborum distinctio amet quasi accusantium velit temporibus reiciendis nam dicta, nostrum alias ad voluptatum molestiae saepe! Facere voluptatibus aut doloribus exercitationem, a sed vero, dolorum esse, praesentium voluptate corporis minus id? Minus voluptates a voluptatum dolorum id, provident minima delectus velit iure fuga labore sapiente pariatur amet repellendus tenetur cumque similique recusandae eveniet? Reprehenderit facilis placeat eum vel, illo necessitatibus, optio accusamus libero nostrum tenetur accusantium ex laborum! Odio corrupti deleniti voluptatibus eum tempora quasi, est necessitatibus!</div>
-        </div>
-    )
-}
+    const [paginationData, setPaginationData] = useState<PagedResponse<ProductImageModel> | null>(null);
+    const [loading, setLoading] = useState(false);
 
-export default ProductsPage
+    // Favorite Products
+    const [favorites, setFavorites] = useState<number[]>([]);
+
+    // Fetch API
+    const fetchData = useCallback(async (
+        page: number = 1,
+        pageSize: number = 10
+    ) => {
+        try {
+            setLoading(true);
+            const res = await ProductImageService.getProductImageBypage(page, pageSize);
+            setPaginationData(res.data.data);
+        } catch (err) {
+            console.error("Fetch product images error:", err);
+
+            message.error(
+                extractApiErrorMessage(
+                    err,
+                    "Failed to load product images"
+                )
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchData(1, 10);
+    }, [fetchData]);
+
+    // Toggle Favorite
+    const toggleFavorite = (productId: number) => {
+        setFavorites((prev) =>
+            prev.includes(productId)
+                ? prev.filter((id) => id !== productId)
+                : [...prev, productId]
+        );
+    };
+
+    const products = paginationData?.data ?? [];
+
+    return (
+        <div className="p-5">
+            <h1 className="text-2xl font-bold mb-5">
+                Products
+            </h1>
+
+            {loading && (
+                <p className="text-gray-500">Loading products...</p>
+            )}
+
+            {!loading && products.length === 0 && (
+                <p className="text-gray-500">No products found.</p>
+            )}
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                {products.map((item) => {
+                    const product = item.productResponse;
+                    const productName = product?.name ?? `Product #${item.productId}`;
+                    const price = product?.price ?? 0;
+                    const stock = product?.stock ?? 0;
+                    const imageSrc = resolveProductImageUrl(item.imageUrl);
+                    const isFavorite = favorites.includes(item.productId);
+                    
+                    return (
+                        <div
+                            key={item.id}
+                            className="w-full relative rounded-2xl border border-black/10 bg-white p-3"
+                        >
+                            {/* Product Image */}
+                            <div className="relative">
+                                {imageSrc ? (
+                                    <img
+                                        src={imageSrc}
+                                        alt={productName}
+                                        className="aspect-square w-full object-contain rounded-xl border border-black/5 shadow-sm hover:scale-102 duration-500"
+                                    />
+                                ) : (
+                                    <div className="aspect-square w-full flex items-center justify-center rounded-xl border border-black/5 bg-gray-100 text-sm text-gray-400">
+                                        No image
+                                    </div>
+                                )}
+
+                                {/* Favorite Icon */}
+                                <button
+                                    type="button"
+                                    aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                                    onClick={() => toggleFavorite(item.productId)}
+                                    className="absolute top-2 right-2 h-9 w-9 flex items-center justify-center rounded-full bg-gray-50 border border-black/5 cursor-pointer active:scale-95"
+                                >
+                                    {isFavorite ? (
+                                        <VscHeartFilled className="text-red-500 w-5 h-5" />
+                                    ) : (
+                                        <VscHeart className="w-5 h-5" />
+                                    )}
+                                </button>
+                            </div>
+
+                            {/* Product Information */}
+                            <p className="mt-2 text-lg font-medium">
+                                {productName}
+                            </p>
+
+                            <p className="font-bold">
+                                ${price}
+                            </p>
+
+                            <p className="text-sm text-gray-500">
+                                Stock: {stock}
+                            </p>
+
+                            <button
+                                type="button"
+                                disabled={stock <= 0}
+                                className="mt-2 cursor-pointer w-full rounded-lg bg-blue-500 py-2 text-white hover:bg-blue-800 duration-500 active:scale-95 disabled:cursor-not-allowed disabled:bg-gray-300"
+                            >
+                                {stock > 0 ? "Add to cart" : "Out of stock"}
+                            </button>
+                        </div>
+                    );
+                })}
+            </div>
+
+            {(paginationData?.totalRecords ?? 0) > 0 && (
+                <div className="mt-6 flex justify-end">
+                    <Pagination
+                        current={paginationData?.pageNumber ?? 1}
+                        pageSize={paginationData?.pageSize ?? 10}
+                        total={paginationData?.totalRecords ?? 0}
+                        showSizeChanger
+                        onChange={(page, pageSize) => fetchData(page, pageSize)}
+                    />
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default ProductsPage;

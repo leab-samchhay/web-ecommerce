@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Box, Heart, Menu, Search, ShoppingCart, User, X } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 
 type NavItem = { label: string; to: string };
 
@@ -19,6 +20,20 @@ const MainLayoutStore = () => {
     const searchRef = useRef<HTMLInputElement>(null);
     const { pathname } = useLocation();
     const navigate = useNavigate();
+
+    const { isAuthenticated, hasRole } = useAuth();
+
+    const handleAccountClick = () => {
+        if (!isAuthenticated) {
+            navigate("/login");
+            return;
+        }
+        if (hasRole(["SuperAdmin", "Admin", "Manager"])) {
+            navigate("/dashboard");
+        } else {
+            navigate("/"); // ឬទំព័រ Profile របស់ User
+        }
+    };
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 8);
@@ -161,7 +176,11 @@ const MainLayoutStore = () => {
                             )}
                         </NavLink>
 
-                        <button onClick={() =>navigate("/dashboard")} aria-label="Account" className={`${iconBtn} hidden sm:flex`}>
+                        {/* <button onClick={() =>navigate("/dashboard")} aria-label="Account" className={`${iconBtn} hidden sm:flex`}>
+                            <User size={20} />
+                        </button> */}
+
+                        <button onClick={handleAccountClick} aria-label="Account" className={`${iconBtn} hidden sm:flex`}>
                             <User size={20} />
                         </button>
 

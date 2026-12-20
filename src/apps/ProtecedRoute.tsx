@@ -1,7 +1,19 @@
-import { Outlet } from "react-router-dom"
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const ProtecedRoute = () => {
-    return <Outlet/>
-}
+    const { isAuthenticated, loading } = useAuth();
+    const location = useLocation();
 
-export default ProtecedRoute
+    if (loading) {
+        return null;
+    }
+
+    return isAuthenticated ? (
+        <Outlet />
+    ) : (
+        <Navigate to="/login" state={{ from: location }} replace />
+    );
+};
+
+export default ProtecedRoute;

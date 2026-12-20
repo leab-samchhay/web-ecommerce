@@ -12,8 +12,10 @@ import {
   ChevronLeft,
   X,
   Store,
+  Heart,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 type NavItem = {
     label: string;
@@ -26,6 +28,7 @@ const mainMenu: NavItem[] = [
     { label: "Products", to: "/dashboard/product", icon: <Package size={20} /> },
     { label: "ProductsImage", to: "/dashboard/productImage", icon: <Package size={20} /> },
     { label: "Category", to: "/dashboard/category", icon: <Package size={20} /> },
+    { label: "Wishlists", to: "/dashboard/wishlists", icon: <Heart size={20} /> },
     { label: "Sales", to: "/sale", icon: <ShoppingCart size={20} /> },
     { label: "Purchases", to: "/purchase", icon: <ShoppingBag size={20} /> },
     { label: "Customers", to: "/customer", icon: <Users size={20} /> },
@@ -45,6 +48,14 @@ interface SidebarProps {
 }
 
 const Sidebar = ({ open, collapsed, onClose, onToggleCollapse }: SidebarProps) => {
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = async () => {
+        await logout();
+        navigate("/login", { replace: true });
+    };
+
     // Close drawer with Escape
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -145,6 +156,7 @@ const Sidebar = ({ open, collapsed, onClose, onToggleCollapse }: SidebarProps) =
                 {/* Logout */}
                 <div className="shrink-0 border-t border-slate-800 p-3">
                     <button
+                        onClick={handleLogout}
                         title={collapsed ? "Logout" : undefined}
                         className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-400 transition hover:bg-red-500/10 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 ${
                         collapsed ? "lg:justify-center lg:px-0" : ""

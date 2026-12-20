@@ -118,7 +118,7 @@ const HeroSection = () => {
                                         <ArrowRight size={16} className="transition-transform duration-200 group-hover/btn:translate-x-1" />
                                     </Link>
                                 </div>
-
+                                
                                 {/* Image */}
                                 <div
                                     key={active ? "on-img" : "off-img"}

@@ -11,7 +11,7 @@ export const ProductService = {
     },
 
     getProductAll : async() : Promise<PagedResponse<ProductModel[]>> => {
-        return await apiClient.get(`${END_POINT}`);
+        return await apiClient.get(`${END_POINT}/all`);
     },
 
     postProduct : async(data : Omit<ProductModel,"id">) : Promise <ApiResponse<ProductModel>> => {
