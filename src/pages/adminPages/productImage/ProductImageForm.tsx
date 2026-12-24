@@ -57,7 +57,7 @@ const ProductImageForm: React.FC<ProductImageProp> = ({ open, modal, onClose, on
     const fetchProduct = async () => {
         try {
             setProductLoading(true);
-            const res = await ProductService.getProductAll();
+            const res = await ProductService.getAllProducts();
             setProductData(extractProductList(res));
         } catch (err) {
             console.error("Fetch products error:", err);

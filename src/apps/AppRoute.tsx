@@ -7,9 +7,12 @@ import MainLayoutStore from "../layout/StoreLayout/MainLayoutStore";
 import ProductsPage from "../pages/storePages/ProductsPage";
 import CartPage from "../pages/storePages/CartPage";
 import HomePage from "../pages/storePages/HomePage";
+import WishlistPage from "../pages/storePages/WishlistPage";
 import CategoryList from "../pages/adminPages/category/CategoryList";
 import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
 import WishlistsList from "../pages/adminPages/wishlists/WishlistsList";
+import ColorList from "../pages/adminPages/color/ColorList";
+import ProductColorList from "../pages/adminPages/productColor/ProductColorList";
 import LoginPage from "../pages/auth/LoginPage";
 import AdminRoute from "./AdminRoute";
 
@@ -27,6 +30,8 @@ const AppRoute = () => {
             <Route path="category" element={<CategoryList />} />
             <Route path="productImage" element={<ProductImageList />} />
             <Route path="wishlists" element={<WishlistsList />} />
+            <Route path="color" element={<ColorList />} />
+            <Route path="productColor" element={<ProductColorList />} />
           </Route>
         </Route>
       </Route>
@@ -35,6 +40,7 @@ const AppRoute = () => {
         <Route index element={<HomePage />} />
         <Route path="productStore" element={<ProductsPage />} />
         <Route path="cartStore" element={<CartPage />} />
+        <Route path="wishlistStore" element={<WishlistPage />} />
       </Route>
     </Routes>
   );

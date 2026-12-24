@@ -12,6 +12,7 @@ import {
   loginUser,
   logoutUser,
 } from "../store/slices/userSlice";
+import { clearWishlist, fetchMyWishlist } from "../store/slices/wishlistSlice";
 import type { AuthUser, LoginRequestModel } from "../model/Auth/LoginModel";
 
 interface AuthContextType {
@@ -36,6 +37,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     if (token) {
       dispatch(fetchUserProfile());
+      dispatch(fetchMyWishlist());
+    } else {
+      dispatch(clearWishlist());
     }
   }, [dispatch, token]);
 

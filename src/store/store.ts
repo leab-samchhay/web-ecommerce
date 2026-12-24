@@ -1,12 +1,12 @@
 // src/store/store.ts
 import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "./slices/userSlice";
-// ថ្ងៃក្រោយងាយបន្ថែម slice ថ្មី៖ import cartReducer from "./slices/cartSlice";
+import wishlistReducer from "./slices/wishlistSlice";
 
 export const store = configureStore({
   reducer: {
     user: userReducer,
-    // cart: cartReducer,
+    wishlist: wishlistReducer,
   },
 });
 

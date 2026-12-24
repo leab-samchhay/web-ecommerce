@@ -10,12 +10,28 @@ export const WishlistsService = {
     getWishlists: async (
         page: number,
         pageSize: number
-    ): Promise<ApiResponse<PagedResponse<WishlistsModel>>> => {
+    ): Promise<AxiosResponse<ApiResponse<PagedResponse<WishlistsModel>>>> => {
         return await apiClient.get(`${END_POINT}?page=${page}&pageSize=${pageSize}`);
     },
 
-    getWishlistsAll: async (): Promise<AxiosResponse<ApiResponse<PagedResponse<WishlistsModel>>>> => {
+    getWishlistsAll: async (): Promise<AxiosResponse<ApiResponse<WishlistsModel[]>>> => {
         return await apiClient.get(`${END_POINT}/all`);
+    },
+
+    getMyWishlists: async (): Promise<AxiosResponse<ApiResponse<WishlistsModel[]>>> => {
+        return await apiClient.get(`${END_POINT}/my`);
+    },
+
+    addMyWishlist: async (
+        productId: number
+    ): Promise<AxiosResponse<ApiResponse<WishlistsModel>>> => {
+        return await apiClient.post(`${END_POINT}/my`, { productId });
+    },
+
+    removeMyWishlist: async (
+        productId: number
+    ): Promise<AxiosResponse<ApiResponse<boolean>>> => {
+        return await apiClient.delete(`${END_POINT}/my/${productId}`);
     },
 
     postWishlists: async (
@@ -32,7 +48,7 @@ export const WishlistsService = {
 
     deleteWishlists: async (
         id: number
-    ): Promise<AxiosResponse<ApiResponse<WishlistsModel>>> => {
+    ): Promise<AxiosResponse<ApiResponse<boolean>>> => {
         return await apiClient.delete(`${END_POINT}/${id}`);
     },
 };

@@ -3,6 +3,8 @@ import {
   LayoutDashboard,
   Users,
   Package,
+  Images,
+  FolderTree,
   ShoppingCart,
   ShoppingBag,
   Truck,
@@ -13,6 +15,8 @@ import {
   X,
   Store,
   Heart,
+  Palette,
+  SwatchBook,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -26,8 +30,10 @@ type NavItem = {
 const mainMenu: NavItem[] = [
     { label: "Dashboard", to: "/dashboard", icon: <LayoutDashboard size={20} /> },
     { label: "Products", to: "/dashboard/product", icon: <Package size={20} /> },
-    { label: "ProductsImage", to: "/dashboard/productImage", icon: <Package size={20} /> },
-    { label: "Category", to: "/dashboard/category", icon: <Package size={20} /> },
+    { label: "ProductsImage", to: "/dashboard/productImage", icon: <Images size={20} /> },
+    { label: "Category", to: "/dashboard/category", icon: <FolderTree size={20} /> },
+    { label: "Colors", to: "/dashboard/color", icon: <Palette size={20} /> },
+    { label: "Product Colors", to: "/dashboard/productColor", icon: <SwatchBook size={20} /> },
     { label: "Wishlists", to: "/dashboard/wishlists", icon: <Heart size={20} /> },
     { label: "Sales", to: "/sale", icon: <ShoppingCart size={20} /> },
     { label: "Purchases", to: "/purchase", icon: <ShoppingBag size={20} /> },

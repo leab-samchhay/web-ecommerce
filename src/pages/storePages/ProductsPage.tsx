@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {extractApiErrorMessage,ProductImageService,resolveProductImageUrl} from "../../services/ProductImageService";
 import { message, Pagination } from "antd";
 import type { ProductImageModel } from "../../model/ProductImageModel";
 import type { PagedResponse } from "../../api/pageResponse";
 import { VscHeart, VscHeartFilled } from "react-icons/vsc";
+import { useAuth } from "../../context/AuthContext";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { addFavoriteProduct, removeFavoriteProduct } from "../../store/slices/wishlistSlice";
 
 const ProductsPage = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const dispatch = useAppDispatch();
+    const { isAuthenticated } = useAuth();
+    const { items: wishlistItems, togglingProductIds } = useAppSelector((state) => state.wishlist);
+
     const [paginationData, setPaginationData] = useState<PagedResponse<ProductImageModel> | null>(null);
     const [loading, setLoading] = useState(false);
-
-    // Favorite Products
-    const [favorites, setFavorites] = useState<number[]>([]);
 
     // Fetch API
     const fetchData = useCallback(async (
@@ -39,13 +46,27 @@ const ProductsPage = () => {
         void fetchData(1, 10);
     }, [fetchData]);
 
-    // Toggle Favorite
-    const toggleFavorite = (productId: number) => {
-        setFavorites((prev) =>
-            prev.includes(productId)
-                ? prev.filter((id) => id !== productId)
-                : [...prev, productId]
-        );
+    // Toggle Favorite (save/delete in database via Redux thunk)
+    const toggleFavorite = async (productId: number) => {
+        if (!isAuthenticated) {
+            message.warning("Please login first to add favorites");
+            navigate("/login", { state: { from: location } });
+            return;
+        }
+
+        const isCurrentlyFavorite = wishlistItems.some((w) => w.productId === productId);
+
+        try {
+            if (isCurrentlyFavorite) {
+                await dispatch(removeFavoriteProduct(productId)).unwrap();
+                message.success("Removed from favorites");
+            } else {
+                await dispatch(addFavoriteProduct(productId)).unwrap();
+                message.success("Added to favorites");
+            }
+        } catch (err) {
+            message.error(typeof err === "string" ? err : "Failed to update favorites");
+        }
     };
 
     const products = paginationData?.data ?? [];
@@ -71,7 +92,8 @@ const ProductsPage = () => {
                     const price = product?.price ?? 0;
                     const stock = product?.stock ?? 0;
                     const imageSrc = resolveProductImageUrl(item.imageUrl);
-                    const isFavorite = favorites.includes(item.productId);
+                    const isFavorite = wishlistItems.some((w) => w.productId === item.productId);
+                    const isToggling = togglingProductIds.includes(item.productId);
                     
                     return (
                         <div
@@ -95,9 +117,10 @@ const ProductsPage = () => {
                                 {/* Favorite Icon */}
                                 <button
                                     type="button"
+                                    disabled={isToggling}
                                     aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-                                    onClick={() => toggleFavorite(item.productId)}
-                                    className="absolute top-2 right-2 h-9 w-9 flex items-center justify-center rounded-full bg-gray-50 border border-black/5 cursor-pointer active:scale-95"
+                                    onClick={() => void toggleFavorite(item.productId)}
+                                    className="absolute top-2 right-2 h-9 w-9 flex items-center justify-center rounded-full bg-gray-50 border border-black/5 cursor-pointer active:scale-95 disabled:opacity-50"
                                 >
                                     {isFavorite ? (
                                         <VscHeartFilled className="text-red-500 w-5 h-5" />

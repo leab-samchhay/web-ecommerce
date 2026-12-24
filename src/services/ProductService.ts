@@ -1,30 +1,49 @@
 import apiClient from "../api/apiClient";
 import type { ApiResponse } from "../api/apiResponse";
 import type { PagedResponse } from "../api/pageResponse";
-import type { ProductModel } from "../model/ProductModel";
+import type { ProductModel, ProductPayload } from "../model/ProductModel";
 
 const END_POINT = "product";
+
 export const ProductService = {
-  
-    getProduct : async(page : number, pageSize : number) : Promise<ApiResponse<PagedResponse<ProductModel>>> =>{
-        return await apiClient.get(`${END_POINT}?page=${page}&pageSize=${pageSize}`);
-    },
+  getProducts: async (
+    page = 1,
+    pageSize = 10
+  ): Promise<ApiResponse<PagedResponse<ProductModel>>> => {
+    const res = await apiClient.get<ApiResponse<PagedResponse<ProductModel>>>(
+      `${END_POINT}?page=${page}&pageSize=${pageSize}`
+    );
+    return res.data;
+  },
 
-    getProductAll : async() : Promise<PagedResponse<ProductModel[]>> => {
-        return await apiClient.get(`${END_POINT}/all`);
-    },
+  getAllProducts: async (): Promise<ApiResponse<ProductModel[]>> => {
+    const res = await apiClient.get<ApiResponse<ProductModel[]>>(`${END_POINT}/all`);
+    return res.data;
+  },
 
-    postProduct : async(data : Omit<ProductModel,"id">) : Promise <ApiResponse<ProductModel>> => {
-        return await apiClient.post(`${END_POINT}`,data);
-    },
+  getProductById: async (id: number): Promise<ApiResponse<ProductModel>> => {
+    const res = await apiClient.get<ApiResponse<ProductModel>>(`${END_POINT}/${id}`);
+    return res.data;
+  },
 
-    putProduct : async (data : ProductModel) : Promise <ApiResponse<ProductModel>> => {
-        return await apiClient.put(`${END_POINT}/${data.id}`,data);
-    },
+  createProduct: async (payload: ProductPayload): Promise<ApiResponse<ProductModel>> => {
+    const res = await apiClient.post<ApiResponse<ProductModel>>(END_POINT, payload);
+    return res.data;
+  },
 
-    deleteProduct : async (id : number) : Promise <ApiResponse<ProductModel>> => {
-        return await apiClient.delete(`${END_POINT}/${id}`);
-    },
+  updateProduct: async (
+    id: number,
+    payload: ProductPayload
+  ): Promise<ApiResponse<ProductModel>> => {
+    const res = await apiClient.put<ApiResponse<ProductModel>>(
+      `${END_POINT}/${id}`,
+      payload
+    );
+    return res.data;
+  },
 
-
-}
+  deleteProduct: async (id: number): Promise<ApiResponse<boolean>> => {
+    const res = await apiClient.delete<ApiResponse<boolean>>(`${END_POINT}/${id}`);
+    return res.data;
+  },
+};

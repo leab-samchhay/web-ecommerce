@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Box, Heart, Menu, Search, ShoppingCart, User, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useAppSelector } from "../../store/hooks";
 
 type NavItem = { label: string; to: string };
 
@@ -22,6 +23,7 @@ const MainLayoutStore = () => {
     const navigate = useNavigate();
 
     const { isAuthenticated, hasRole } = useAuth();
+    const wishlistCount = useAppSelector((state) => state.wishlist.items.length);
 
     const handleAccountClick = () => {
         if (!isAuthenticated) {
@@ -159,9 +161,18 @@ const MainLayoutStore = () => {
                         </button>
 
                         {/* Wishlist hidden on the smallest screens (it lives in the drawer) */}
-                        <button aria-label="Wishlist" className={`${iconBtn} hidden sm:flex`}>
+                        <NavLink to="/wishlistStore" aria-label="Wishlist" className={`${iconBtn} hidden sm:flex`}>
                             <Heart size={20} className="transition-colors hover:fill-rose-500 hover:text-rose-500" />
-                        </button>
+                            {wishlistCount > 0 && (
+                                <span
+                                    key={wishlistCount}
+                                    style={{ animation: "badgePop .4s ease-out both" }}
+                                    className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white shadow"
+                                >
+                                    {wishlistCount}
+                                </span>
+                            )}
+                        </NavLink>
 
                         <NavLink to="/cartStore" aria-label="Cart" className={iconBtn}>
                             <ShoppingCart size={20} />
@@ -256,10 +267,17 @@ const MainLayoutStore = () => {
 
                         {/* Items hidden from the top bar on small screens */}
                         <div className="mt-auto flex gap-2 border-t border-slate-100 pt-4">
-                            <button className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-600">
-                                <Heart size={18} /> Wishlist
-                            </button>
-                            <button className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-600">
+                            <NavLink
+                                to="/wishlistStore"
+                                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                            >
+                                <Heart size={18} /> Wishlist {wishlistCount > 0 ? `(${wishlistCount})` : ""}
+                            </NavLink>
+                            <button
+                                type="button"
+                                onClick={handleAccountClick}
+                                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-50 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                            >
                                 <User size={18} /> Account
                             </button>
                         </div>
