@@ -57,7 +57,7 @@ export const loginUser = createAsyncThunk<
     const res = await AuthUserService.login(credentials);
     const { token, refreshToken, user, roles } = res.data.data;
 
-    const roleNames = roles.map((r) => r.name);
+    const roleNames = (roles ?? []).map((r) => r.name);
     if (user?.isSuperUser && !roleNames.includes("SuperAdmin")) {
       roleNames.push("SuperAdmin");
     }

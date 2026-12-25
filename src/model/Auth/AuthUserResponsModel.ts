@@ -1,5 +1,5 @@
 export interface AuthUserResponsModel  {
-
+    id?: string,
     username : string,
     email : string,
     firstName : string,

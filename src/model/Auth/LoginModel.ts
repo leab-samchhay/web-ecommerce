@@ -15,12 +15,14 @@ export interface AuthUser extends AuthUserResponsModel {
   id?: string;
 }
 
-export interface LoginResponsModel {
-    user : AuthUserResponsModel;
-    token : string;
-    refreshToken : string;
-    role : RoleModel;
+export interface LoginResponseModel {
+    user: AuthUser;
+    token: string;
+    refreshToken: string;
+    roles: RoleModel[];
 }
+
+export type LoginResponsModel = LoginResponseModel;
 
 export interface ProfileResponseModel {
   userId: string;

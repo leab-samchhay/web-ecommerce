@@ -14,8 +14,8 @@ export const CategoryService = {
         return await apiClient.get(`${END_POINT}?page=${page}&pageSize=${pageSize}`);
     },
 
-    getCategoryAll : async () : Promise<AxiosResponse<ApiResponse<PagedResponse<CategoryModel[]>>>> => {
-        return await apiClient.get(`${END_POINT}`);
+    getCategoryAll: async (): Promise<AxiosResponse<ApiResponse<CategoryModel[]>>> => {
+        return await apiClient.get(`${END_POINT}/all`);
     },
 
     postCategory: async (

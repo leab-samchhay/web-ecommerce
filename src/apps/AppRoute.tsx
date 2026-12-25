@@ -1,29 +1,32 @@
 import { Route, Routes } from "react-router-dom";
-import Dashboard from "../pages/adminPages/dashboard/Dashboard";
-import ProductList from "../pages/adminPages/products/ProductList";
-import ProtecedRoute from "./ProtecedRoute";
 import MainLayout from "../layout/AdminLayout/MainLayout";
 import MainLayoutStore from "../layout/StoreLayout/MainLayoutStore";
-import ProductsPage from "../pages/storePages/ProductsPage";
+import CategoryList from "../pages/adminPages/category/CategoryList";
+import ColorList from "../pages/adminPages/color/ColorList";
+import BannerList from "../pages/adminPages/banner/BannerList";
+import Dashboard from "../pages/adminPages/dashboard/Dashboard";
+import ProductColorList from "../pages/adminPages/productColor/ProductColorList";
+import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
+import ProductList from "../pages/adminPages/products/ProductList";
+import WishlistsList from "../pages/adminPages/wishlists/WishlistsList";
+import LoginPage from "../pages/auth/LoginPage";
+import NotFoundPage from "../pages/NotFoundPage";
 import CartPage from "../pages/storePages/CartPage";
 import HomePage from "../pages/storePages/HomePage";
+import ProductsPage from "../pages/storePages/ProductsPage";
 import WishlistPage from "../pages/storePages/WishlistPage";
-import CategoryList from "../pages/adminPages/category/CategoryList";
-import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
-import WishlistsList from "../pages/adminPages/wishlists/WishlistsList";
-import ColorList from "../pages/adminPages/color/ColorList";
-import ProductColorList from "../pages/adminPages/productColor/ProductColorList";
-import LoginPage from "../pages/auth/LoginPage";
 import AdminRoute from "./AdminRoute";
+import ProtecedRoute from "./ProtecedRoute";
 
 const AppRoute = () => {
   return (
-
     <Routes>
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<ProtecedRoute />}>
-        <Route element={<AdminRoute allowedRoles={["SuperAdmin", "Admin", "Manager"]} />}>
+        <Route
+          element={<AdminRoute allowedRoles={["SuperAdmin", "Admin", "Manager"]} />}
+        >
           <Route path="/dashboard" element={<MainLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="product" element={<ProductList />} />
@@ -32,6 +35,7 @@ const AppRoute = () => {
             <Route path="wishlists" element={<WishlistsList />} />
             <Route path="color" element={<ColorList />} />
             <Route path="productColor" element={<ProductColorList />} />
+            <Route path="banner" element={<BannerList />} />
           </Route>
         </Route>
       </Route>
@@ -41,6 +45,7 @@ const AppRoute = () => {
         <Route path="productStore" element={<ProductsPage />} />
         <Route path="cartStore" element={<CartPage />} />
         <Route path="wishlistStore" element={<WishlistPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   );

@@ -1,31 +1,23 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Input,
-  Modal,
-  Pagination,
-  Popconfirm,
-  Space,
-  Table,
-  Tag,
-  message,
-} from "antd";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, Modal, Popconfirm, Space, Table, Tag, message } from "antd";
 import type { TableColumnsType, TableProps } from "antd";
-import { Pencil, Search, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import type { PagedResponse } from "../../../api/pageResponse";
+import AdminTableShell from "../../../components/admin/AdminTableShell";
 import type { ColorModel } from "../../../model/ColorModel";
 import { ColorService } from "../../../services/ColorService";
-import { extractApiErrorMessage } from "../../../services/ProductImageService";
+import { extractApiErrorMessage } from "../../../utils/apiError";
 import ColorForm from "./ColorForm";
 
 const ColorList = () => {
-  const [paginationData, setPaginationData] = useState<PagedResponse<ColorModel>>();
+  const [paginationData, setPaginationData] =
+    useState<PagedResponse<ColorModel>>();
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectRecord, setSelectRecord] = useState<ColorModel | null>(null);
   const [searchText, setSearchText] = useState("");
 
-  const fetchData = async (page = 1, pageSize = 10) => {
+  const fetchData = useCallback(async (page = 1, pageSize = 10) => {
     setLoading(true);
     try {
       const res = await ColorService.getColors(page, pageSize);
@@ -35,16 +27,15 @@ const ColorList = () => {
         message.error(res.data?.message || "Failed to load colors");
       }
     } catch (err) {
-      console.error("Fetch colors error:", err);
       message.error(extractApiErrorMessage(err, "Failed to load colors"));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void fetchData(1, 10);
-  }, []);
+  }, [fetchData]);
 
   const handleAdd = () => {
     setSelectRecord(null);
@@ -68,19 +59,16 @@ const ColorList = () => {
 
       if (res.data?.success !== false) {
         message.success(res.data?.message || "Color deleted successfully");
-
         const currentPage = paginationData?.pageNumber ?? 1;
         const currentPageSize = paginationData?.pageSize ?? 10;
         const isLastItemOnPage = (paginationData?.data?.length ?? 0) === 1;
         const nextPage =
           isLastItemOnPage && currentPage > 1 ? currentPage - 1 : currentPage;
-
         await fetchData(nextPage, currentPageSize);
       } else {
         message.error(res.data?.message || "Failed to delete color");
       }
     } catch (err) {
-      console.error("Delete color error:", err);
       message.error(extractApiErrorMessage(err, "Failed to delete color"));
     } finally {
       setLoading(false);
@@ -110,12 +98,12 @@ const ColorList = () => {
       title: "Name",
       dataIndex: "name",
       render: (name: string, record) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <span
-            className="inline-block h-4 w-4 rounded-full border border-slate-300"
+            className="inline-block h-5 w-5 rounded-full border border-slate-300 shadow-2xs"
             style={{ backgroundColor: record.hexCode || "#E2E8F0" }}
           />
-          <span>{name}</span>
+          <span className="font-medium text-slate-900">{name}</span>
         </div>
       ),
     },
@@ -136,30 +124,33 @@ const ColorList = () => {
       dataIndex: "status",
       render: (status: number) => (
         <Tag color={status === 1 ? "green" : "red"}>
-          {status === 1 ? "Active (1)" : `Inactive (${status})`}
+          {status === 1 ? "Active" : "Inactive"}
         </Tag>
       ),
     },
     {
       title: "Created At",
       dataIndex: "createdAt",
-      render: (val: string) => (val ? new Date(val).toLocaleString() : "-"),
+      render: (val: string) =>
+        val ? new Date(val).toLocaleDateString() : "-",
     },
     {
       title: "Updated At",
       dataIndex: "updatedAt",
-      render: (val: string) => (val ? new Date(val).toLocaleString() : "-"),
+      render: (val: string) =>
+        val ? new Date(val).toLocaleDateString() : "-",
     },
     {
       title: "Action",
       key: "action",
       align: "center",
+      width: 110,
       render: (_, record: ColorModel) => (
         <Space size="small">
           <Button
-            type="link"
+            type="text"
             title="Edit"
-            icon={<Pencil className="w-5 h-5" />}
+            icon={<Pencil size={17} className="text-blue-600" />}
             onClick={() => handleEdit(record)}
           />
           <Popconfirm
@@ -170,10 +161,10 @@ const ColorList = () => {
             onConfirm={() => handleDelete(record.id)}
           >
             <Button
-              type="link"
+              type="text"
               danger
               title="Delete"
-              icon={<Trash2 className="w-5 h-5" />}
+              icon={<Trash2 size={17} />}
             />
           </Popconfirm>
         </Space>
@@ -193,7 +184,7 @@ const ColorList = () => {
   };
 
   return (
-    <div className="relative">
+    <>
       <Modal
         title={selectRecord ? "Edit Color" : "Add New Color"}
         open={isModalOpen}
@@ -218,43 +209,39 @@ const ColorList = () => {
         />
       </Modal>
 
-      <div className="sticky top-0 z-30 flex h-15 items-center justify-between bg-white px-2 py-5 mb-0">
-        <p className="text-base font-medium m-0">Color List</p>
-        <div className="flex items-center gap-3">
-          <Input
-            allowClear
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search color name or hex..."
-            prefix={<Search size={16} className="text-slate-400" />}
-            className="w-64"
-          />
-          <Button onClick={handleAdd} type="primary">
-            Add New
-          </Button>
-        </div>
-      </div>
-
-      <Table<ColorModel>
-        rowKey="id"
-        columns={columns}
-        dataSource={filteredData}
-        loading={loading}
-        sticky={{ offsetHeader: 48 }}
-        onChange={onChange}
-        pagination={false}
-      />
-
-      <div className="sticky bottom-0 z-20 flex justify-end border-t border-gray-200 bg-white px-3 py-3">
-        <Pagination
-          current={paginationData?.pageNumber ?? 1}
-          pageSize={paginationData?.pageSize ?? 10}
-          total={paginationData?.totalRecords ?? 0}
-          showSizeChanger
-          onChange={(page, pageSize) => fetchData(page, pageSize)}
+      <AdminTableShell
+        title="Color List"
+        subtitle="Manage reusable product colors and hex swatches"
+        searchValue={searchText}
+        onSearchChange={setSearchText}
+        searchPlaceholder="Search color name or hex..."
+        onAdd={handleAdd}
+        addLabel="Add Color"
+        onRefresh={() =>
+          void fetchData(
+            paginationData?.pageNumber ?? 1,
+            paginationData?.pageSize ?? 10
+          )
+        }
+        refreshing={loading}
+        pagination={{
+          current: paginationData?.pageNumber ?? 1,
+          pageSize: paginationData?.pageSize ?? 10,
+          total: paginationData?.totalRecords ?? 0,
+          onChange: (page, pageSize) => void fetchData(page, pageSize),
+        }}
+      >
+        <Table<ColorModel>
+          rowKey="id"
+          columns={columns}
+          dataSource={filteredData}
+          loading={loading}
+          scroll={{ x: "max-content" }}
+          onChange={onChange}
+          pagination={false}
         />
-      </div>
-    </div>
+      </AdminTableShell>
+    </>
   );
 };
 

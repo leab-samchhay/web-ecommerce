@@ -155,7 +155,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
 
     return (
         <Form form={form} layout="vertical" onFinish={handleFinish}>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Form.Item
                     label="Name"
                     name="name"
@@ -173,7 +173,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Form.Item
                     label="Price"
                     name="price"
@@ -196,7 +196,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 </Form.Item>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Form.Item
                     label="Category"
                     name="categoryId"

@@ -1,110 +1,184 @@
 import { useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { Bell, Menu, Search } from "lucide-react";
+import { Dropdown, type MenuProps } from "antd";
+import {
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  Menu,
+  ShieldCheck,
+} from "lucide-react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import Sidebar from "./Sidebar";
 
-// Turn "/products/new" into "Products"
-const getTitle = (pathname: string) => {
-  const segment = pathname.split("/").filter(Boolean)[0];
-  if (!segment) return "Dashboard";
-  return segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ");
+const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
+  "/dashboard": {
+    title: "Dashboard Overview",
+    subtitle: "Monitor inventory health, catalog metrics, and recent items",
+  },
+  "/dashboard/product": {
+    title: "Products",
+    subtitle: "Manage products, pricing, stock, and specifications",
+  },
+  "/dashboard/productImage": {
+    title: "Product Images",
+    subtitle: "Upload and organize primary and gallery images",
+  },
+  "/dashboard/category": {
+    title: "Categories",
+    subtitle: "Organize products into storefront categories",
+  },
+  "/dashboard/color": {
+    title: "Colors",
+    subtitle: "Manage global color options and hex codes",
+  },
+  "/dashboard/productColor": {
+    title: "Product Colors",
+    subtitle: "Assign color variants and quantities to products",
+  },
+  "/dashboard/wishlists": {
+    title: "Wishlists",
+    subtitle: "View and manage customer saved favorites",
+  },
+  "/dashboard/banner": {
+    title: "Banner Slides",
+    subtitle: "Manage homepage hero carousel slides and promotions",
+  },
+};
+
+const getPageMeta = (pathname: string) => {
+  if (PAGE_TITLES[pathname]) {
+    return PAGE_TITLES[pathname];
+  }
+  const lastSegment = pathname.split("/").filter(Boolean).pop() ?? "Dashboard";
+  return {
+    title: lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1),
+    subtitle: "Store management workspace",
+  };
 };
 
 const MainLayout = () => {
-    const [mobileOpen, setMobileOpen] = useState(false);
-    const [collapsed, setCollapsed] = useState(false);
-    const { pathname } = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, roles, logout } = useAuth();
 
-    return (
-        <div className="min-h-screen bg-slate-50">
-            {/* Left Sidebar */}
-            <Sidebar
-                open={mobileOpen}
-                collapsed={collapsed}
-                onClose={() => setMobileOpen(false)}
-                onToggleCollapse={() => setCollapsed((c) => !c)}
-            />
+  const meta = getPageMeta(pathname);
+  const displayName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
+    user?.username ||
+    "Admin";
+  const roleLabel = roles[0] || "Administrator";
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
-            {/* Main Content Area */}
-            <div
-                className={`overflow-hidden flex min-h-screen min-w-0 flex-col transition-[margin] duration-300 ${
-                    collapsed ? "lg:ml-20" : "lg:ml-64"
-                }`}
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login", { replace: true });
+  };
+
+  const userMenuItems: MenuProps["items"] = [
+    {
+      key: "store",
+      icon: <ExternalLink size={15} />,
+      label: "View Storefront",
+      onClick: () => navigate("/"),
+    },
+    { type: "divider" },
+    {
+      key: "logout",
+      danger: true,
+      icon: <LogOut size={15} />,
+      label: "Sign Out",
+      onClick: () => void handleLogout(),
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-100/70">
+      <Sidebar
+        open={mobileOpen}
+        collapsed={collapsed}
+        onClose={() => setMobileOpen(false)}
+        onToggleCollapse={() => setCollapsed((c) => !c)}
+      />
+
+      <div
+        className={`flex min-h-screen min-w-0 flex-col transition-[margin] duration-300 ${
+          collapsed ? "lg:ml-20" : "lg:ml-64"
+        }`}
+      >
+        {/* Top Navbar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="-ml-1 cursor-pointer rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:hidden"
             >
-                {/* Navbar */}
-                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/80 px-4 backdrop-blur-md sm:px-6">
-                    {/* Menu button (mobile / tablet) */}
-                    <button
-                        onClick={() => setMobileOpen(true)}
-                        aria-label="Open menu"
-                        className="-ml-2 rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:hidden"
-                    >
-                        <Menu size={22} />
-                    </button>
+              <Menu size={21} />
+            </button>
 
-                    {/* Page title */}
-                    <h2 className="truncate text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
-                        {getTitle(pathname)}
-                    </h2>
-
-                    {/* Search (tablet and up) */}
-                    <div className="relative ml-auto hidden w-full max-w-xs md:block lg:max-w-sm">
-                        <Search
-                            size={18}
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                        />
-                        <input
-                            type="search"
-                            placeholder="Search products, customers…"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-100/70 py-2 pl-10 pr-3 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
-                        />
-                    </div>
-
-                    {/* Right actions */}
-                    <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
-                        {/* Search icon (mobile only) */}
-                        <button
-                            aria-label="Search"
-                            className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:hidden"
-                        >
-                            <Search size={20} />
-                        </button>
-
-                        <button
-                            aria-label="Notifications"
-                            className="relative rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                        >
-                            <Bell size={20} />
-                            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500 ring-2 ring-white" />
-                        </button>
-
-                        <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
-
-                        <button className="flex items-center gap-3 rounded-xl p-1 pr-2 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:pr-3">
-                            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 font-semibold text-white">
-                                A
-                            </span>
-                            <span className="hidden text-left leading-tight sm:block">
-                                <span className="block text-sm font-semibold text-slate-800">
-                                    Admin
-                                </span>
-                                <span className="block text-xs text-slate-500">
-                                    Administrator
-                                </span>
-                            </span>
-                        </button>
-                    </div>
-                </header>
-
-                {/* Page Content */}
-                <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-5 ">
-                    <div key={pathname} className="overflow-auto px-5 page-enter mx-auto w-full max-w-7xl bg-white shadow-sm border-1 border-black/10 h-156 rounded-lg">
-                        <Outlet />
-                    </div>
-                </main>
+            <div className="min-w-0">
+              <h2 className="m-0 truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                {meta.title}
+              </h2>
+              <p className="m-0 hidden truncate text-xs text-slate-500 sm:block">
+                {meta.subtitle}
+              </p>
             </div>
-        </div>
-    );
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="hidden cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600 sm:inline-flex"
+            >
+              <ExternalLink size={14} />
+              <span>Storefront</span>
+            </button>
+
+            <Dropdown
+              menu={{ items: userMenuItems }}
+              trigger={["click"]}
+              placement="bottomRight"
+            >
+              <button
+                type="button"
+                className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200/80 bg-white py-1 pl-1.5 pr-2.5 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-xs font-bold text-white shadow-xs">
+                  {avatarInitial}
+                </span>
+                <span className="hidden text-left leading-tight sm:block">
+                  <span className="block max-w-32 truncate text-xs font-semibold text-slate-800">
+                    {displayName}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                    <ShieldCheck size={11} className="text-blue-600" />
+                    {roleLabel}
+                  </span>
+                </span>
+                <ChevronDown size={14} className="text-slate-400" />
+              </button>
+            </Dropdown>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="min-w-0 flex-1 p-4 sm:p-6">
+          <div
+            key={pathname}
+            className="page-enter mx-auto w-full max-w-7xl overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs"
+          >
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </div>
+  );
 };
 
 export default MainLayout;

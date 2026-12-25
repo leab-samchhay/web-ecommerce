@@ -1,38 +1,31 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  Button,
-  Input,
-  Modal,
-  Pagination,
-  Popconfirm,
-  Space,
-  Table,
-  Tag,
-  message,
-} from "antd";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, Modal, Popconfirm, Space, Table, Tag, message } from "antd";
 import type { TableColumnsType } from "antd";
-import { Eye, Pencil, Search, Trash2 } from "lucide-react";
-import type { ProductModel } from "../../../model/ProductModel";
+import { Eye, Package, Pencil, Trash2 } from "lucide-react";
 import type { PagedResponse } from "../../../api/pageResponse";
+import AdminTableShell from "../../../components/admin/AdminTableShell";
+import type { ProductModel } from "../../../model/ProductModel";
 import { ProductService } from "../../../services/ProductService";
-import { extractApiErrorMessage } from "../../../services/ProductImageService";
+import {
+  extractApiErrorMessage,
+  resolveProductImageUrl,
+} from "../../../utils/apiError";
 import ProductForm from "./ProductForm";
 import ProductListDetail from "./ProductListDetail";
 
 const ProductList: React.FC = () => {
-  const [paginationData, setPaginationData] = useState<PagedResponse<ProductModel>>();
+  const [paginationData, setPaginationData] =
+    useState<PagedResponse<ProductModel>>();
   const [loading, setLoading] = useState(false);
   const [searchText, setSearchText] = useState("");
 
-  // Create / Update Modal state
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState<number | null>(null);
 
-  // View Detail Modal state
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [detailProductId, setDetailProductId] = useState<number | null>(null);
 
-  const fetchData = async (page = 1, pageSize = 10) => {
+  const fetchData = useCallback(async (page = 1, pageSize = 10) => {
     setLoading(true);
     try {
       const res = await ProductService.getProducts(page, pageSize);
@@ -46,11 +39,11 @@ const ProductList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void fetchData(1, 10);
-  }, []);
+  }, [fetchData]);
 
   const handleAdd = () => {
     setEditingProductId(null);
@@ -84,12 +77,11 @@ const ProductList: React.FC = () => {
 
       if (res.success) {
         message.success(res.message || "Product deleted successfully");
-
         const currentPage = paginationData?.pageNumber ?? 1;
         const currentPageSize = paginationData?.pageSize ?? 10;
         const isLastItemOnPage = (paginationData?.data?.length ?? 0) === 1;
-        const nextPage = isLastItemOnPage && currentPage > 1 ? currentPage - 1 : currentPage;
-
+        const nextPage =
+          isLastItemOnPage && currentPage > 1 ? currentPage - 1 : currentPage;
         await fetchData(nextPage, currentPageSize);
       } else {
         message.error(res.message || "Failed to delete product");
@@ -119,37 +111,70 @@ const ProductList: React.FC = () => {
       title: "ID",
       dataIndex: "id",
       sorter: (a, b) => a.id - b.id,
-      width: 70,
+      width: 68,
     },
     {
-      title: "Name",
+      title: "Product",
       dataIndex: "name",
+      render: (name: string, record) => {
+        const img = resolveProductImageUrl(record.imageResponse?.imageUrl);
+        return (
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+              {img ? (
+                <img
+                  src={img}
+                  alt={name}
+                  className="h-full w-full object-contain"
+                />
+              ) : (
+                <Package size={16} className="text-slate-300" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="m-0 truncate font-medium text-slate-900">{name}</p>
+              <p className="m-0 text-xs text-slate-400">
+                SKU: {record.sku || "-"}
+              </p>
+            </div>
+          </div>
+        );
+      },
     },
     {
       title: "Category",
       key: "category",
-      render: (_, record) => record.categoryResponse?.name ?? record.categoryId ?? "-",
-    },
-    {
-      title: "SKU",
-      dataIndex: "sku",
+      render: (_, record) => (
+        <span className="text-slate-700">
+          {record.categoryResponse?.name ?? record.categoryId ?? "-"}
+        </span>
+      ),
     },
     {
       title: "Price",
       dataIndex: "price",
       sorter: (a, b) => a.price - b.price,
-      render: (price: number) => `$${Number(price).toFixed(2)}`,
+      render: (price: number) => (
+        <span className="font-semibold text-slate-900">
+          ${Number(price).toFixed(2)}
+        </span>
+      ),
     },
     {
       title: "Stock",
       dataIndex: "stock",
       sorter: (a, b) => a.stock - b.stock,
+      render: (stock: number) => (
+        <Tag color={stock > 5 ? "blue" : stock > 0 ? "orange" : "red"}>
+          {stock} units
+        </Tag>
+      ),
     },
     {
       title: "Specs",
       key: "specifications",
       render: (_, record) => (
-        <Tag color="blue">{record.specifications?.length ?? 0} specs</Tag>
+        <Tag color="geekblue">{record.specifications?.length ?? 0} specs</Tag>
       ),
     },
     {
@@ -165,18 +190,19 @@ const ProductList: React.FC = () => {
       title: "Action",
       key: "action",
       align: "center",
+      width: 130,
       render: (_, record: ProductModel) => (
         <Space size="small">
           <Button
-            type="link"
+            type="text"
             title="View Detail"
-            icon={<Eye className="w-5 h-5" />}
+            icon={<Eye size={17} className="text-slate-600" />}
             onClick={() => handleViewDetail(record.id)}
           />
           <Button
-            type="link"
+            type="text"
             title="Update"
-            icon={<Pencil className="w-5 h-5" />}
+            icon={<Pencil size={17} className="text-blue-600" />}
             onClick={() => handleEdit(record.id)}
           />
           <Popconfirm
@@ -187,10 +213,10 @@ const ProductList: React.FC = () => {
             onConfirm={() => handleDelete(record.id)}
           >
             <Button
-              type="link"
+              type="text"
               danger
               title="Delete"
-              icon={<Trash2 className="w-5 h-5" />}
+              icon={<Trash2 size={17} />}
             />
           </Popconfirm>
         </Space>
@@ -199,28 +225,29 @@ const ProductList: React.FC = () => {
   ];
 
   return (
-    <div className="relative">
-      {/* View Detail Modal */}
+    <>
       <Modal
         title="Product Detail"
         open={isDetailModalOpen}
         onCancel={handleCloseDetailModal}
         footer={<Button onClick={handleCloseDetailModal}>Close</Button>}
-        width={700}
-        style={{top:10}}
+        width={720}
+        style={{ top: 16 }}
         destroyOnHidden
       >
-        <ProductListDetail open={isDetailModalOpen} productId={detailProductId} />
+        <ProductListDetail
+          open={isDetailModalOpen}
+          productId={detailProductId}
+        />
       </Modal>
 
-      {/* Create / Update Modal */}
       <Modal
         title={editingProductId ? "Update Product" : "Add New Product"}
         open={isFormModalOpen}
         onCancel={handleCloseFormModal}
         footer={null}
-        width={750}
-        style={{ top: 10 }}
+        width={760}
+        style={{ top: 16 }}
         destroyOnHidden
       >
         <ProductForm
@@ -228,48 +255,46 @@ const ProductList: React.FC = () => {
           productId={editingProductId}
           onClose={handleCloseFormModal}
           onSuccess={() =>
-            fetchData(paginationData?.pageNumber ?? 1, paginationData?.pageSize ?? 10)
+            fetchData(
+              paginationData?.pageNumber ?? 1,
+              paginationData?.pageSize ?? 10
+            )
           }
         />
       </Modal>
 
-      {/* Header */}
-      <div className="sticky top-0 z-30 flex h-15 items-center justify-between bg-white px-2 py-5 mb-0">
-        <p className="text-base font-medium m-0">Product List</p>
-        <div className="flex items-center gap-3">
-          <Input
-            allowClear
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search name, SKU, category..."
-            prefix={<Search size={16} className="text-slate-400" />}
-            className="w-64"
-          />
-          <Button onClick={handleAdd} type="primary">
-            Add New
-          </Button>
-        </div>
-      </div>
-
-      <Table<ProductModel>
-        rowKey="id"
-        columns={columns}
-        dataSource={filteredData}
-        loading={loading}
-        sticky={{ offsetHeader: 48 }}
-        pagination={false}
-      />
-
-      <div className="sticky bottom-0 z-20 flex justify-end border-t border-gray-200 bg-white px-3 py-3">
-        <Pagination
-          current={paginationData?.pageNumber ?? 1}
-          pageSize={paginationData?.pageSize ?? 10}
-          total={paginationData?.totalRecords ?? 0}
-          showSizeChanger
-          onChange={(page, pageSize) => fetchData(page, pageSize)}
+      <AdminTableShell
+        title="Product List"
+        subtitle="Manage catalog items, pricing, stock, and specifications"
+        searchValue={searchText}
+        onSearchChange={setSearchText}
+        searchPlaceholder="Search name, SKU, category..."
+        onAdd={handleAdd}
+        addLabel="Add Product"
+        onRefresh={() =>
+          void fetchData(
+            paginationData?.pageNumber ?? 1,
+            paginationData?.pageSize ?? 10
+          )
+        }
+        refreshing={loading}
+        pagination={{
+          current: paginationData?.pageNumber ?? 1,
+          pageSize: paginationData?.pageSize ?? 10,
+          total: paginationData?.totalRecords ?? 0,
+          onChange: (page, pageSize) => void fetchData(page, pageSize),
+        }}
+      >
+        <Table<ProductModel>
+          rowKey="id"
+          columns={columns}
+          dataSource={filteredData}
+          loading={loading}
+          scroll={{ x: "max-content" }}
+          pagination={false}
         />
-      </div>
-    </div>
+      </AdminTableShell>
+    </>
   );
 };
 

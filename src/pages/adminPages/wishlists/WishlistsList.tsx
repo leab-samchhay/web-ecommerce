@@ -1,190 +1,267 @@
-import { useEffect, useState } from "react";
-import { Button, Input, message, Modal, Pagination, Popconfirm, Space, Table} from "antd";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, Image, Modal, Popconfirm, Space, Table, Tag, message } from "antd";
 import type { TableColumnsType, TableProps } from "antd";
-import { Pencil, Search, Trash2 } from "lucide-react";
+import { Package, Pencil, Trash2 } from "lucide-react";
 import type { PagedResponse } from "../../../api/pageResponse";
-import { WishlistsService } from "../../../services/WishlistsService";
+import AdminTableShell from "../../../components/admin/AdminTableShell";
 import type { WishlistsModel } from "../../../model/WishlistsModel";
+import { WishlistsService } from "../../../services/WishlistsService";
+import {
+  extractApiErrorMessage,
+  resolveProductImageUrl,
+} from "../../../utils/apiError";
 import WishlistsForm from "./WishlistsForm";
 
 const WishlistsList = () => {
-    const [paginationData, setPaginationData] = useState<PagedResponse<WishlistsModel>>();
-    const [loading, setLoading] = useState(false);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectRecord, setSelectRecord] = useState<WishlistsModel | null>(null);
+  const [paginationData, setPaginationData] =
+    useState<PagedResponse<WishlistsModel>>();
+  const [loading, setLoading] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectRecord, setSelectRecord] = useState<WishlistsModel | null>(null);
+  const [searchText, setSearchText] = useState("");
 
-    const fetchData = async (page: number = 1, pageSize: number = 10) => {
-        setLoading(true);
-        try {
-            const res = await WishlistsService.getWishlists(page,pageSize);
-            setPaginationData(res.data.data);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
+  const fetchData = useCallback(async (page = 1, pageSize = 10) => {
+    setLoading(true);
+    try {
+      const res = await WishlistsService.getWishlists(page, pageSize);
+      setPaginationData(res.data.data);
+    } catch (err) {
+      message.error(extractApiErrorMessage(err, "Failed to load wishlists"));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    const handleAdd = () => {
-        setSelectRecord(null);
-        setIsModalOpen(true);
-    };
+  useEffect(() => {
+    void fetchData(1, 10);
+  }, [fetchData]);
 
-    const handleEdit = (record: WishlistsModel ) => {
-        setSelectRecord(record);
-        setIsModalOpen(true);
-    };
+  const handleAdd = () => {
+    setSelectRecord(null);
+    setIsModalOpen(true);
+  };
 
-    const handleCloseModal = () => {
-        setIsModalOpen(false);
-        setSelectRecord(null);
-    };
+  const handleEdit = (record: WishlistsModel) => {
+    setSelectRecord(record);
+    setIsModalOpen(true);
+  };
 
-    const handleDelete = async (id: number) => {
-        try {
-            setLoading(true);
-            const res = await WishlistsService.deleteWishlists(id);
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectRecord(null);
+  };
 
-            if (res.data?.success !== false) {
-                message.success(res.data?.message || "Category deleted successfully");
+  const handleDelete = async (id: number) => {
+    try {
+      setLoading(true);
+      const res = await WishlistsService.deleteWishlists(id);
 
-                const currentPage = paginationData?.pageNumber ?? 1;
-                const currentPageSize = paginationData?.pageSize ?? 10;
-                const isLastItemOnPage = (paginationData?.data?.length ?? 0) === 1;
+      if (res.data?.success !== false) {
+        message.success(res.data?.message || "Wishlist item deleted successfully");
+        const currentPage = paginationData?.pageNumber ?? 1;
+        const currentPageSize = paginationData?.pageSize ?? 10;
+        const isLastItemOnPage = (paginationData?.data?.length ?? 0) === 1;
+        const nextPage =
+          isLastItemOnPage && currentPage > 1 ? currentPage - 1 : currentPage;
+        await fetchData(nextPage, currentPageSize);
+      } else {
+        message.error(res.data?.message || "Failed to delete wishlist item");
+      }
+    } catch (err) {
+      message.error(
+        extractApiErrorMessage(err, "Failed to delete wishlist item")
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                const nextPage =
-                    isLastItemOnPage && currentPage > 1
-                        ? currentPage - 1
-                        : currentPage;
+  const filteredData = useMemo(() => {
+    const items = paginationData?.data ?? [];
+    const keyword = searchText.trim().toLowerCase();
+    if (!keyword) return items;
 
-                await fetchData(nextPage, currentPageSize);
-            } else {
-                message.error(res.data?.message || "Failed to delete category");
-            }
-        } catch (err) {
-            console.error("Delete category error:", err);
-            message.error("Failed to delete category");
-        } finally {
-            setLoading(false);
-        }
-    };
+    return items.filter(
+      (item) =>
+        item.productResponse?.name?.toLowerCase().includes(keyword) ||
+        item.userResponse?.username?.toLowerCase().includes(keyword) ||
+        item.userResponse?.email?.toLowerCase().includes(keyword) ||
+        item.userId?.toLowerCase().includes(keyword) ||
+        String(item.productId).includes(keyword)
+    );
+  }, [paginationData, searchText]);
 
-    const columns: TableColumnsType<WishlistsModel> = [
-        {
-            title: "ID",
-            dataIndex: "id",
-            sorter: (a, b) => a.id - b.id,
-        },
-        {
-            title: "ProductID",
-            dataIndex: "productId",
-        },
-        {
-            title: "UserID",
-            dataIndex: "id",
-        },
-        {
-            title: "CreateAt",
-            dataIndex: "createdAt",
-        },
-        {
-            title: "Action",
-            key: "action",
-            align: "center",
-            render: (_, record: WishlistsModel) => (
-                <Space size="small">
-                    <Button
-                        type="link"
-                        icon={<Pencil className="w-5 h-5" />}
-                        onClick={() => handleEdit(record)}
-                    />
-                    <Popconfirm
-                        title="Delete category"
-                        description="Are you sure you want to delete this category?"
-                        okText="Yes"
-                        cancelText="No"
-                        onConfirm={() => handleDelete(record.id)}
-                    >
-                        <Button
-                            type="link"
-                            danger
-                            icon={<Trash2 className="w-5 h-5" />}
-                        />
-                    </Popconfirm>
-                </Space>
-            ),
-        },
-    ];
-
-    useEffect(() => {
-        fetchData(1, 10);
-    }, []);
-
-    const onChange: TableProps<WishlistsModel>["onChange"] = (
-        pagination,
-        filters,
-        sorter,
-        extra,
-    ) => {
-        console.log("params", pagination, filters, sorter, extra);
-
-        if (extra.action === "paginate" && pagination.current && pagination.pageSize) {
-            fetchData(pagination.current, pagination.pageSize);
-        }
-    };
-
-    return (
-        <div className="relative">
-            <Modal
-                title={selectRecord ? "Edit Category" : "Add New Category"}
-                open={isModalOpen}
-                onCancel={handleCloseModal}
-                footer={null}
-            >
-                <WishlistsForm
-                    open={isModalOpen}
-                    modal={selectRecord}
-                    onClose={handleCloseModal}
-                    onSuccess={() =>
-                        fetchData(paginationData?.pageNumber ?? 1, paginationData?.pageSize ?? 10)
-                    }
+  const columns: TableColumnsType<WishlistsModel> = [
+    {
+      title: "ID",
+      dataIndex: "id",
+      sorter: (a, b) => a.id - b.id,
+      width: 70,
+    },
+    {
+      title: "Product",
+      key: "product",
+      render: (_, record) => {
+        const img = resolveProductImageUrl(
+          record.productImageUrl ||
+            record.productResponse?.imageResponse?.imageUrl
+        );
+        return (
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+              {img ? (
+                <Image
+                  src={img}
+                  alt={record.productResponse?.name ?? `Product #${record.productId}`}
+                  width={40}
+                  height={40}
+                  className="object-contain"
                 />
-            </Modal>
-
-            <div className="sticky top-0 z-50 flex h-15 items-center justify-between bg-white px-2 py-5 mb-0">
-                <p className="text-base font-medium m-0">Category List</p>
-                <div className="flex items-center gap-3">
-                    <Input.Search
-                        allowClear
-                        placeholder="Search category name or slug..."
-                        prefix={<Search size={16} className="text-slate-400" />}
-                        className="w-64"
-                    />
-                    <Button onClick={handleAdd} type="primary">Add New</Button>
-                </div>
+              ) : (
+                <Package size={16} className="text-slate-300" />
+              )}
             </div>
-
-            <Table<WishlistsModel>
-                rowKey="id"
-                columns={columns}
-                dataSource={paginationData?.data ?? []}
-                loading={loading}
-                sticky={{ offsetHeader: 48 }}
-                onChange={onChange}
-                pagination={false}
-            />
-
-            <div className="sticky bottom-0 z-20 flex justify-end border-t border-gray-200 bg-white px-3 py-3">
-                <Pagination
-                    current={paginationData?.pageNumber ?? 1}
-                    pageSize={paginationData?.pageSize ?? 10}
-                    total={paginationData?.totalRecords ?? 0}
-                    showSizeChanger
-                    onChange={(page, pageSize) => fetchData(page, pageSize)}
-                />
+            <div className="min-w-0">
+              <p className="m-0 truncate font-medium text-slate-900">
+                {record.productResponse?.name ?? `Product #${record.productId}`}
+              </p>
+              <p className="m-0 text-xs text-slate-400">
+                Product ID: {record.productId}
+              </p>
             </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: "Customer",
+      dataIndex: "userId",
+      render: (userId: string, record) => (
+        <div>
+          <p className="m-0 text-sm font-medium text-slate-800">
+            {record.userResponse?.username || "User"}
+          </p>
+          <code className="text-xs text-slate-500">{userId}</code>
         </div>
-    )
-}
+      ),
+    },
+    {
+      title: "Price",
+      key: "price",
+      render: (_, record) =>
+        record.productResponse?.price !== undefined ? (
+          <Tag color="blue">
+            ${Number(record.productResponse.price).toFixed(2)}
+          </Tag>
+        ) : (
+          "-"
+        ),
+    },
+    {
+      title: "Created At",
+      dataIndex: "createdAt",
+      render: (val?: string) =>
+        val ? new Date(val).toLocaleString() : "-",
+    },
+    {
+      title: "Action",
+      key: "action",
+      align: "center",
+      width: 110,
+      render: (_, record: WishlistsModel) => (
+        <Space size="small">
+          <Button
+            type="text"
+            title="Edit"
+            icon={<Pencil size={17} className="text-blue-600" />}
+            onClick={() => handleEdit(record)}
+          />
+          <Popconfirm
+            title="Delete wishlist item"
+            description="Are you sure you want to remove this wishlist entry?"
+            okText="Yes"
+            cancelText="No"
+            onConfirm={() => handleDelete(record.id)}
+          >
+            <Button
+              type="text"
+              danger
+              title="Delete"
+              icon={<Trash2 size={17} />}
+            />
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
 
-export default WishlistsList
+  const onChange: TableProps<WishlistsModel>["onChange"] = (
+    pagination,
+    _filters,
+    _sorter,
+    extra
+  ) => {
+    if (extra.action === "paginate" && pagination.current && pagination.pageSize) {
+      void fetchData(pagination.current, pagination.pageSize);
+    }
+  };
+
+  return (
+    <>
+      <Modal
+        title={selectRecord ? "Edit Wishlist Entry" : "Add Wishlist Entry"}
+        open={isModalOpen}
+        onCancel={handleCloseModal}
+        footer={null}
+        destroyOnHidden
+      >
+        <WishlistsForm
+          open={isModalOpen}
+          modal={selectRecord}
+          onClose={handleCloseModal}
+          onSuccess={() =>
+            fetchData(
+              paginationData?.pageNumber ?? 1,
+              paginationData?.pageSize ?? 10
+            )
+          }
+        />
+      </Modal>
+
+      <AdminTableShell
+        title="Wishlist List"
+        subtitle="Inspect and manage customer favorite items"
+        searchValue={searchText}
+        onSearchChange={setSearchText}
+        searchPlaceholder="Search product, username, or user ID..."
+        onAdd={handleAdd}
+        addLabel="Add Wishlist"
+        onRefresh={() =>
+          void fetchData(
+            paginationData?.pageNumber ?? 1,
+            paginationData?.pageSize ?? 10
+          )
+        }
+        refreshing={loading}
+        pagination={{
+          current: paginationData?.pageNumber ?? 1,
+          pageSize: paginationData?.pageSize ?? 10,
+          total: paginationData?.totalRecords ?? 0,
+          onChange: (page, pageSize) => void fetchData(page, pageSize),
+        }}
+      >
+        <Table<WishlistsModel>
+          rowKey="id"
+          columns={columns}
+          dataSource={filteredData}
+          loading={loading}
+          scroll={{ x: "max-content" }}
+          onChange={onChange}
+          pagination={false}
+        />
+      </AdminTableShell>
+    </>
+  );
+};
+
+export default WishlistsList;

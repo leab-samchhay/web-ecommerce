@@ -5,26 +5,14 @@ import type { PagedResponse } from "../api/pageResponse";
 import type { ProductImageModel } from "../model/ProductImageModel";
 import type { ProductImageRequiredModel } from "../model/ProductImageRequiredModel";
 
+import {
+    extractApiErrorMessage,
+    resolveProductImageUrl,
+} from "../utils/apiError";
+
+export { extractApiErrorMessage, resolveProductImageUrl };
+
 const END_POINT = "ProductImage";
-const ASSET_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5023/api").replace(/\/api\/?$/, "");
-
-export const resolveProductImageUrl = (imageUrl: File | string): string => {
-    if (typeof imageUrl !== "string" || !imageUrl) {
-        return "";
-    }
-    if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
-        return imageUrl;
-    }
-
-    let cleanPath = imageUrl.replace(/^\/+/, "");
-    if (cleanPath.startsWith("uploads/") && !cleanPath.startsWith("uploads/ProductImages/")) {
-        cleanPath = cleanPath.replace(/^uploads\//, "uploads/ProductImages/");
-    } else if (!cleanPath.includes("/")) {
-        cleanPath = `uploads/ProductImages/${cleanPath}`;
-    }
-
-    return `${ASSET_BASE_URL}/${cleanPath}`;
-};
 
 export const fetchExistingImageAsFile = async (imageUrl: string): Promise<File | null> => {
     const resolvedUrl = resolveProductImageUrl(imageUrl);
@@ -39,32 +27,6 @@ export const fetchExistingImageAsFile = async (imageUrl: string): Promise<File |
     } catch {
         return null;
     }
-};
-
-export const extractApiErrorMessage = (err: unknown, fallback: string): string => {
-    const axiosErr = err as {
-        message?: string;
-        response?: {
-            data?:
-                | {
-                      message?: string;
-                      title?: string;
-                      errors?: Record<string, string[]>;
-                  }
-                | string;
-        };
-    };
-    const data = axiosErr.response?.data;
-    const validationErrors =
-        data && typeof data === "object" && data.errors
-            ? Object.values(data.errors).flat().join(" ")
-            : "";
-
-    return (
-        (typeof data === "string" ? data : data?.message || validationErrors || data?.title) ||
-        axiosErr.message ||
-        fallback
-    );
 };
 
 const buildProductImageFormData = (data: ProductImageRequiredModel): FormData => {
