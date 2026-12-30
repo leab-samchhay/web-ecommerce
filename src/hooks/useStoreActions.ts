@@ -73,7 +73,7 @@ export const useStoreActions = () => {
           productId: product.id,
           name: product.name,
           sku: product.sku,
-          price: product.price,
+          price: product.sellingPrice,
           stock: product.stock,
           quantity: options?.quantity ?? 1,
           imageUrl: resolveProductImageUrl(product.imageResponse?.imageUrl),

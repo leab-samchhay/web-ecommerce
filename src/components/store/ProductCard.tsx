@@ -141,7 +141,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
         <div className="mt-auto pt-4">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <span className="text-lg font-bold tracking-tight text-slate-900">
-              ${Number(product.price).toFixed(2)}
+              ${Number(product.sellingPrice).toFixed(2)}
             </span>
             <span
               className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${

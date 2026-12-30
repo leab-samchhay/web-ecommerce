@@ -2,9 +2,25 @@ import type { AxiosResponse } from "axios";
 import apiClient from "../api/apiClient";
 import type { ApiResponse } from "../api/apiResponse";
 import type { PagedResponse } from "../api/pageResponse";
-import type { CategoryModel } from "../model/CategoryModel";
+import type { CategoryModel, CategoryPayload } from "../model/CategoryModel";
 
 const END_POINT = "category";
+
+const buildCategoryFormData = (data: CategoryPayload): FormData => {
+    const formData = new FormData();
+    formData.append("name", data.name);
+    formData.append("slug", data.slug);
+    formData.append("description", data.description ?? "");
+    formData.append("isActive", String(Boolean(data.isActive)));
+
+    if (data.cateImage instanceof Blob) {
+        const fileName =
+            data.cateImage instanceof File ? data.cateImage.name : "category.png";
+        formData.append("cateImage", data.cateImage, fileName);
+    }
+
+    return formData;
+};
 
 export const CategoryService = {
     getCategory: async (
@@ -19,15 +35,22 @@ export const CategoryService = {
     },
 
     postCategory: async (
-        data: Omit<CategoryModel, "id">
+        data: CategoryPayload
     ): Promise<AxiosResponse<ApiResponse<CategoryModel>>> => {
-        return await apiClient.post(`${END_POINT}`, data);
+        const formData = buildCategoryFormData(data);
+        return await apiClient.post(`${END_POINT}`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
     },
 
     putCategory: async (
-        data: CategoryModel
+        id: number,
+        data: CategoryPayload
     ): Promise<AxiosResponse<ApiResponse<CategoryModel>>> => {
-        return await apiClient.put(`${END_POINT}/${data.id}`, data);
+        const formData = buildCategoryFormData(data);
+        return await apiClient.put(`${END_POINT}/${id}`, formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        });
     },
 
     deleteCategory: async (

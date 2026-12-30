@@ -93,7 +93,7 @@ const WishlistPage = () => {
         {items.map((item) => {
           const product = item.productResponse;
           const productName = product?.name ?? `Product #${item.productId}`;
-          const price = product?.price ?? 0;
+          const price = product?.sellingPrice ?? 0;
           const stock = product?.stock ?? 0;
           const imageSrc = resolveProductImageUrl(
             item.productImageUrl || product?.imageResponse?.imageUrl

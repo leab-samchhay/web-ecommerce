@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   Cable,
   Camera,
@@ -16,6 +16,7 @@ import {
   Watch,
 } from "lucide-react";
 import type { CategoryModel } from "../../model/CategoryModel";
+import { resolveProductImageUrl } from "../../utils/apiError";
 
 interface CategorySidebarProps {
   categories: CategoryModel[];
@@ -56,6 +57,7 @@ const CategorySidebar = ({
   loading = false,
   onSelectCategory,
 }: CategorySidebarProps) => {
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const isAllSelected = selectedCategory === "all";
 
   return (
@@ -122,6 +124,8 @@ const CategorySidebar = ({
           {categories.map((cat) => {
             const active = selectedCategory === String(cat.id);
             const count = productCountByCategory[cat.id] ?? 0;
+            const imageSrc = resolveProductImageUrl(cat.cateImage);
+            const showImage = Boolean(imageSrc) && !failedImages[cat.id];
 
             return (
               <button
@@ -136,15 +140,26 @@ const CategorySidebar = ({
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span
-                    className={`shrink-0 transition-colors ${
-                      active
-                        ? "text-blue-400"
-                        : "text-slate-400 group-hover:text-blue-600"
-                    }`}
-                  >
-                    {getCategoryIcon(cat.name, cat.slug)}
-                  </span>
+                  {showImage ? (
+                    <img
+                      src={imageSrc}
+                      alt={cat.name}
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
+                      }
+                      className="h-6 w-6 shrink-0 rounded-md border border-slate-200/70 bg-white object-contain"
+                    />
+                  ) : (
+                    <span
+                      className={`shrink-0 transition-colors ${
+                        active
+                          ? "text-blue-400"
+                          : "text-slate-400 group-hover:text-blue-600"
+                      }`}
+                    >
+                      {getCategoryIcon(cat.name, cat.slug)}
+                    </span>
+                  )}
                   <span className="truncate">{cat.name}</span>
                 </span>
 

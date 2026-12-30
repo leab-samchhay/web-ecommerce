@@ -44,11 +44,33 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Banner Slides",
     subtitle: "Manage homepage hero carousel slides and promotions",
   },
+  "/dashboard/supplier": {
+    title: "Suppliers",
+    subtitle: "Manage supplier profiles, company contacts, and active status",
+  },
+  "/dashboard/purchase": {
+    title: "Purchases",
+    subtitle: "Create purchase orders, receive stock deliveries, and track status",
+  },
+  "/dashboard/purchase/create": {
+    title: "Create Purchase",
+    subtitle: "Select a supplier, add products, and save as pending",
+  },
+  "/dashboard/stockMovement": {
+    title: "Stock Movements",
+    subtitle: "Audit trail of inventory inflows and purchase receipts",
+  },
 };
 
 const getPageMeta = (pathname: string) => {
   if (PAGE_TITLES[pathname]) {
     return PAGE_TITLES[pathname];
+  }
+  if (/^\/dashboard\/purchase\/\d+$/.test(pathname)) {
+    return {
+      title: "Purchase Details",
+      subtitle: "Inspect purchase items, receiving progress, and stock movements",
+    };
   }
   const lastSegment = pathname.split("/").filter(Boolean).pop() ?? "Dashboard";
   return {

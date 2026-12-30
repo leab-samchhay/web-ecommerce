@@ -3,6 +3,7 @@ import { ArrowRight, FolderTree, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CategoryModel } from "../../model/CategoryModel";
 import { CategoryService } from "../../services/CategoryService";
+import { resolveProductImageUrl } from "../../utils/apiError";
 
 const CATEGORY_ACCENTS = [
   "from-blue-500/10 to-indigo-500/10 text-blue-600 border-blue-200/70",
@@ -16,6 +17,7 @@ const CATEGORY_ACCENTS = [
 const Category = () => {
   const [categories, setCategories] = useState<CategoryModel[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     let cancelled = false;
@@ -68,25 +70,46 @@ const Category = () => {
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-28 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100"
+              className="h-40 animate-pulse rounded-2xl border border-slate-200/70 bg-slate-100"
             />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {categories.slice(0, 6).map((cat, idx) => {
+          {categories.map((cat, idx) => {
             const accent = CATEGORY_ACCENTS[idx % CATEGORY_ACCENTS.length];
+            const imageSrc = resolveProductImageUrl(cat.cateImage);
+            const showImage = Boolean(imageSrc) && !failedImages[cat.id];
+
             return (
               <Link
                 key={cat.id}
                 to={`/productStore?category=${cat.id}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md hover:shadow-slate-900/5"
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md hover:shadow-slate-900/5"
               >
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border bg-gradient-to-br ${accent} transition-transform duration-200 group-hover:scale-105`}
-                >
-                  <FolderTree size={18} />
-                </div>
+                {showImage ? (
+                  <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                    <img
+                      src={imageSrc}
+                      alt={cat.name}
+                      loading="lazy"
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [cat.id]: true }))
+                      }
+                      className="rounded-sm h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className={`flex h-24 w-full items-center justify-center rounded-xl border bg-gradient-to-br ${accent}`}
+                  >
+                    <FolderTree
+                      size={26}
+                      className="transition-transform duration-200 group-hover:scale-110"
+                    />
+                  </div>
+                )}
+
                 <div className="mt-3">
                   <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-blue-600">
                     {cat.name}

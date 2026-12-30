@@ -101,7 +101,7 @@ const Dashboard = () => {
     const activeProducts = products.filter((p) => p.isActive).length;
     const totalStock = products.reduce((sum, p) => sum + (p.stock ?? 0), 0);
     const inventoryValue = products.reduce(
-      (sum, p) => sum + Number(p.price ?? 0) * (p.stock ?? 0),
+      (sum, p) => sum + Number(p.costPrice ?? 0) * (p.stock ?? 0),
       0
     );
     const lowStock = products.filter((p) => (p.stock ?? 0) <= 5);
@@ -280,7 +280,7 @@ const Dashboard = () => {
 
                     <div className="flex shrink-0 items-center gap-3">
                       <span className="text-sm font-bold text-slate-900">
-                        ${Number(product.price).toFixed(2)}
+                        ${Number(product.sellingPrice).toFixed(2)}
                       </span>
                       <Tag color={product.isActive ? "green" : "red"}>
                         {product.isActive ? "Active" : "Inactive"}

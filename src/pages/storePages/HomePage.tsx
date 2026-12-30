@@ -94,29 +94,6 @@ const HomePage = () => {
       {/* Hero Carousel */}
       <HeroSection />
 
-      {/* Trust Features Strip */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {TRUST_FEATURES.map((feat) => {
-          const Icon = feat.icon;
-          return (
-            <div
-              key={feat.title}
-              className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-blue-200"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <Icon size={20} />
-              </div>
-              <div className="min-w-0">
-                <h3 className="truncate text-sm font-semibold text-slate-900">
-                  {feat.title}
-                </h3>
-                <p className="truncate text-xs text-slate-500">{feat.desc}</p>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
       {/* Categories Showcase */}
       <Category />
 
@@ -197,6 +174,30 @@ const HomePage = () => {
           </Link>
         </div>
       </section>
+
+      {/* Trust Features Strip */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        {TRUST_FEATURES.map((feat) => {
+          const Icon = feat.icon;
+          return (
+            <div
+              key={feat.title}
+              className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs transition-colors hover:border-blue-200"
+            >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <Icon size={20} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="truncate text-sm font-semibold text-slate-900">
+                  {feat.title}
+                </h3>
+                <p className="truncate text-xs text-slate-500">{feat.desc}</p>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
     </div>
   );
 };

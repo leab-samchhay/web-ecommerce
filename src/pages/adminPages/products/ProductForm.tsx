@@ -58,8 +58,10 @@ const ProductForm: React.FC<ProductFormProps> = ({
             form.setFieldsValue({
                 name: "",
                 sku: "",
+                barcode: "",
                 description: "",
-                price: 0,
+                costPrice: 0,
+                sellingPrice: 0,
                 stock: 0,
                 isActive: true,
                 specifications: [],
@@ -78,8 +80,10 @@ const ProductForm: React.FC<ProductFormProps> = ({
                         categoryId: item.categoryId ?? undefined,
                         name: item.name,
                         sku: item.sku,
+                        barcode: item.barcode ?? "",
                         description: item.description,
-                        price: item.price,
+                        costPrice: item.costPrice,
+                        sellingPrice: item.sellingPrice,
                         stock: item.stock,
                         isActive: item.isActive,
                         specifications: (item.specifications ?? []).map((s) => ({
@@ -110,8 +114,10 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 categoryId: Number(values.categoryId),
                 name: values.name.trim(),
                 sku: values.sku.trim(),
+                barcode: values.barcode?.trim() ?? "",
                 description: values.description?.trim() ?? "",
-                price: Number(values.price),
+                costPrice: Number(values.costPrice),
+                sellingPrice: Number(values.sellingPrice),
                 stock: Number(values.stock),
                 isActive: Boolean(values.isActive),
                 specifications: (values.specifications ?? []).map((spec) => ({
@@ -155,7 +161,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
 
     return (
         <Form form={form} layout="vertical" onFinish={handleFinish}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Form.Item
                     label="Name"
                     name="name"
@@ -171,13 +177,28 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 >
                     <Input placeholder="Input SKU" />
                 </Form.Item>
+
+                <Form.Item
+                    label="Barcode"
+                    name="barcode"
+                >
+                    <Input placeholder="Input barcode (optional)" />
+                </Form.Item>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Form.Item
-                    label="Price"
-                    name="price"
-                    rules={[{ required: true, message: "Please input price" }]}
+                    label="Cost Price"
+                    name="costPrice"
+                    rules={[{ required: true, message: "Please input cost price" }]}
+                >
+                    <InputNumber min={0} step={0.01} style={{ width: "100%" }} placeholder="0.00" />
+                </Form.Item>
+
+                <Form.Item
+                    label="Selling Price"
+                    name="sellingPrice"
+                    rules={[{ required: true, message: "Please input selling price" }]}
                 >
                     <InputNumber min={0} step={0.01} style={{ width: "100%" }} placeholder="0.00" />
                 </Form.Item>

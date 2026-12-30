@@ -16,7 +16,8 @@ export const resolveProductImageUrl = (
   if (
     cleanPath.startsWith("uploads/") &&
     !cleanPath.startsWith("uploads/ProductImages/") &&
-    !cleanPath.startsWith("uploads/Banners/")
+    !cleanPath.startsWith("uploads/Banners/") &&
+    !cleanPath.startsWith("uploads/CateImage/")
   ) {
     cleanPath = cleanPath.replace(/^uploads\//, "uploads/ProductImages/");
   } else if (!cleanPath.includes("/")) {

@@ -102,6 +102,7 @@ const ProductList: React.FC = () => {
       (item) =>
         item.name?.toLowerCase().includes(keyword) ||
         item.sku?.toLowerCase().includes(keyword) ||
+        item.barcode?.toLowerCase().includes(keyword) ||
         item.categoryResponse?.name?.toLowerCase().includes(keyword)
     );
   }, [paginationData, searchText]);
@@ -135,11 +136,21 @@ const ProductList: React.FC = () => {
               <p className="m-0 truncate font-medium text-slate-900">{name}</p>
               <p className="m-0 text-xs text-slate-400">
                 SKU: {record.sku || "-"}
+                {record.barcode ? ` • Barcode: ${record.barcode}` : ""}
               </p>
             </div>
           </div>
         );
       },
+    },
+    {
+      title: "Barcode",
+      dataIndex: "barcode",
+      render: (barcode: string | null | undefined) => (
+        <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
+          {barcode || "-"}
+        </code>
+      ),
     },
     {
       title: "Category",
@@ -151,12 +162,22 @@ const ProductList: React.FC = () => {
       ),
     },
     {
-      title: "Price",
-      dataIndex: "price",
-      sorter: (a, b) => a.price - b.price,
-      render: (price: number) => (
-        <span className="font-semibold text-slate-900">
-          ${Number(price).toFixed(2)}
+      title: "Cost Price",
+      dataIndex: "costPrice",
+      sorter: (a, b) => a.costPrice - b.costPrice,
+      render: (costPrice: number) => (
+        <span className="font-medium text-slate-700">
+          ${Number(costPrice).toFixed(2)}
+        </span>
+      ),
+    },
+    {
+      title: "Selling Price",
+      dataIndex: "sellingPrice",
+      sorter: (a, b) => a.sellingPrice - b.sellingPrice,
+      render: (sellingPrice: number) => (
+        <span className="font-semibold text-blue-600">
+          ${Number(sellingPrice).toFixed(2)}
         </span>
       ),
     },
@@ -168,13 +189,6 @@ const ProductList: React.FC = () => {
         <Tag color={stock > 5 ? "blue" : stock > 0 ? "orange" : "red"}>
           {stock} units
         </Tag>
-      ),
-    },
-    {
-      title: "Specs",
-      key: "specifications",
-      render: (_, record) => (
-        <Tag color="geekblue">{record.specifications?.length ?? 0} specs</Tag>
       ),
     },
     {

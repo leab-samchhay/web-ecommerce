@@ -13,8 +13,10 @@ export interface ProductModel {
   id: number;
   name: string;
   sku: string;
+  barcode?: string | null;
   description: string;
-  price: number;
+  costPrice: number;
+  sellingPrice: number;
   stock: number;
   isActive: boolean;
   createdAt: string;
@@ -29,8 +31,10 @@ export interface ProductPayload {
   categoryId: number;
   name: string;
   sku: string;
+  barcode?: string;
   description?: string;
-  price: number;
+  costPrice: number;
+  sellingPrice: number;
   stock: number;
   isActive: boolean;
   specifications?: ProductSpecificationItem[];

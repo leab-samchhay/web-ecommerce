@@ -14,6 +14,7 @@ interface AdminTableShellProps {
   refreshing?: boolean;
   refreshTooltip?: string;
   extraActions?: ReactNode;
+  filterBar?: ReactNode;
   children: ReactNode;
   pagination?: {
     current: number;
@@ -35,6 +36,7 @@ const AdminTableShell = ({
   refreshing = false,
   refreshTooltip = "Refresh",
   extraActions,
+  filterBar,
   children,
   pagination,
 }: AdminTableShellProps) => {
@@ -104,6 +106,13 @@ const AdminTableShell = ({
           </div>
         </div>
       </div>
+
+      {/* Optional Secondary Filter Bar */}
+      {filterBar && (
+        <div className="border-b border-slate-200/80 bg-slate-50/70 px-5 py-3">
+          {filterBar}
+        </div>
+      )}
 
       {/* Table Content */}
       <div className="min-w-0 overflow-x-auto">{children}</div>

@@ -100,9 +100,10 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         <div className="flex flex-col">
           <div className="flex items-start justify-between gap-3 md:pr-11">
             <div>
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                SKU: {product.sku || "-"}
-              </span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium uppercase tracking-wider text-slate-400">
+                <span>SKU: {product.sku || "-"}</span>
+                {product.barcode && <span>Barcode: {product.barcode}</span>}
+              </div>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
                 {product.name}
               </h2>
@@ -125,7 +126,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
           <div className="mt-3 flex items-center gap-3">
             <span className="text-2xl font-extrabold text-blue-600">
-              ${Number(product.price).toFixed(2)}
+              ${Number(product.sellingPrice).toFixed(2)}
             </span>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -244,7 +245,7 @@ const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               <ShoppingCart size={17} />
               <span>
                 {inStock
-                  ? `Add to Cart • $${(Number(product.price) * quantity).toFixed(2)}`
+                  ? `Add to Cart • $${(Number(product.sellingPrice) * quantity).toFixed(2)}`
                   : "Out of Stock"}
               </span>
             </button>

@@ -146,12 +146,12 @@ const WishlistsList = () => {
       ),
     },
     {
-      title: "Price",
-      key: "price",
+      title: "Selling Price",
+      key: "sellingPrice",
       render: (_, record) =>
-        record.productResponse?.price !== undefined ? (
+        record.productResponse?.sellingPrice !== undefined ? (
           <Tag color="blue">
-            ${Number(record.productResponse.price).toFixed(2)}
+            ${Number(record.productResponse.sellingPrice).toFixed(2)}
           </Tag>
         ) : (
           "-"

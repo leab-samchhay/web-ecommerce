@@ -8,16 +8,24 @@ const END_POINT = "product";
 export const ProductService = {
   getProducts: async (
     page = 1,
-    pageSize = 10
+    pageSize = 10,
+    colorId?: number
   ): Promise<ApiResponse<PagedResponse<ProductModel>>> => {
+    const params = new URLSearchParams({
+      page: String(page),
+      pageSize: String(pageSize),
+    });
+    if (colorId) params.set("colorId", String(colorId));
+
     const res = await apiClient.get<ApiResponse<PagedResponse<ProductModel>>>(
-      `${END_POINT}?page=${page}&pageSize=${pageSize}`
+      `${END_POINT}?${params.toString()}`
     );
     return res.data;
   },
 
-  getAllProducts: async (): Promise<ApiResponse<ProductModel[]>> => {
-    const res = await apiClient.get<ApiResponse<ProductModel[]>>(`${END_POINT}/all`);
+  getAllProducts: async (colorId?: number): Promise<ApiResponse<ProductModel[]>> => {
+    const query = colorId ? `?colorId=${colorId}` : "";
+    const res = await apiClient.get<ApiResponse<ProductModel[]>>(`${END_POINT}/all${query}`);
     return res.data;
   },
 

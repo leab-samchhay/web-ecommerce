@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import {
+  ArrowLeftRight,
   ChevronLeft,
+  ClipboardList,
   ExternalLink,
   FolderTree,
   Heart,
@@ -11,6 +13,7 @@ import {
   Palette,
   Store,
   SwatchBook,
+  Truck,
   X,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
@@ -48,6 +51,21 @@ const catalogMenu: NavItem[] = [
     label: "Banner Slides",
     to: "/dashboard/banner",
     icon: <MonitorPlay size={19} />,
+  },
+  {
+    label: "Suppliers",
+    to: "/dashboard/supplier",
+    icon: <Truck size={19} />,
+  },
+  {
+    label: "Purchases",
+    to: "/dashboard/purchase",
+    icon: <ClipboardList size={19} />,
+  },
+  {
+    label: "Stock Movements",
+    to: "/dashboard/stockMovement",
+    icon: <ArrowLeftRight size={19} />,
   },
 ];
 

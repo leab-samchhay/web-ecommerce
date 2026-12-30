@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Modal, Popconfirm, Space, Table, Tag, message } from "antd";
+import { Button, Image, Modal, Popconfirm, Space, Table, Tag, message } from "antd";
 import type { TableColumnsType, TableProps } from "antd";
-import { Pencil, Trash2 } from "lucide-react";
+import { Image as ImageIcon, Pencil, Trash2 } from "lucide-react";
 import type { PagedResponse } from "../../../api/pageResponse";
 import AdminTableShell from "../../../components/admin/AdminTableShell";
 import type { CategoryModel } from "../../../model/CategoryModel";
 import { CategoryService } from "../../../services/CategoryService";
-import { extractApiErrorMessage } from "../../../utils/apiError";
+import {
+  extractApiErrorMessage,
+  resolveProductImageUrl,
+} from "../../../utils/apiError";
 import CategoryForm from "./CategoryForm";
 
 const CategoryList: React.FC = () => {
@@ -90,6 +93,29 @@ const CategoryList: React.FC = () => {
       dataIndex: "id",
       sorter: (a, b) => a.id - b.id,
       width: 70,
+    },
+    {
+      title: "Image",
+      dataIndex: "cateImage",
+      width: 84,
+      render: (cateImage: string | null | undefined, record: CategoryModel) => {
+        const src = resolveProductImageUrl(cateImage);
+        return (
+          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+            {src ? (
+              <Image
+                src={src}
+                alt={record.name}
+                width={44}
+                height={44}
+                className="object-cover"
+              />
+            ) : (
+              <ImageIcon size={17} className="text-slate-300" />
+            )}
+          </div>
+        );
+      },
     },
     {
       title: "Name",
