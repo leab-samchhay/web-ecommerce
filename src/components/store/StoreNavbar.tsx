@@ -4,6 +4,7 @@ import {
   Box,
   ChevronDown,
   Heart,
+  History,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -100,6 +101,12 @@ const StoreNavbar = ({
           },
         ]
       : []),
+    {
+      key: "orders",
+      icon: <History size={15} />,
+      label: "Order History",
+      onClick: () => onNavigate("/ordersStore"),
+    },
     {
       key: "wishlist",
       icon: <Heart size={15} />,

@@ -246,7 +246,7 @@ const ProductColorList = () => {
           columns={columns}
           dataSource={filteredData}
           loading={loading}
-          scroll={{ x: "max-content" }}
+          tableLayout="fixed"
           onChange={onChange}
           pagination={false}
         />

@@ -11,6 +11,7 @@ import {
   MonitorPlay,
   Package,
   Palette,
+  ShoppingBag,
   Store,
   SwatchBook,
   Truck,
@@ -61,6 +62,11 @@ const catalogMenu: NavItem[] = [
     label: "Purchases",
     to: "/dashboard/purchase",
     icon: <ClipboardList size={19} />,
+  },
+  {
+    label: "Orders",
+    to: "/dashboard/order",
+    icon: <ShoppingBag size={19} />,
   },
   {
     label: "Stock Movements",

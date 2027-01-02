@@ -191,7 +191,7 @@ const ProductList: React.FC = () => {
       title: "Action",
       key: "action",
       align: "center",
-      width: 130,
+      width: 150,
       render: (_, record: ProductModel) => (
         <Space size="small">
           <Button
@@ -291,7 +291,7 @@ const ProductList: React.FC = () => {
           columns={columns}
           dataSource={filteredData}
           loading={loading}
-          scroll={{ x: "max-content" }}
+          tableLayout="fixed"
           pagination={false}
         />
       </AdminTableShell>

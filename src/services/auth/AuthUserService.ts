@@ -8,6 +8,7 @@ import type {
   LoginResponseModel,
   ProfileResponseModel,
 } from "../../model/Auth/LoginModel";
+import type { RegisterRequestModel } from "../../model/Auth/RegisterModel";
 
 const END_POINT = "Auth";
 
@@ -31,6 +32,12 @@ export const AuthUserService = {
     data: LoginRequestModel
   ): Promise<AxiosResponse<ApiResponse<LoginResponseModel>>> => {
     return await apiClient.post(`${END_POINT}/login`, data);
+  },
+
+  register: async (
+    data: RegisterRequestModel
+  ): Promise<AxiosResponse<ApiResponse<AuthUserResponsModel>>> => {
+    return await apiClient.post(`${END_POINT}/register`, data);
   },
 
   logout: async (

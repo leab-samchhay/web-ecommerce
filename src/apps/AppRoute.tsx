@@ -5,6 +5,7 @@ import CategoryList from "../pages/adminPages/category/CategoryList";
 import ColorList from "../pages/adminPages/color/ColorList";
 import BannerList from "../pages/adminPages/banner/BannerList";
 import Dashboard from "../pages/adminPages/dashboard/Dashboard";
+import OrderListPage from "../pages/adminPages/order/OrderListPage";
 import ProductColorList from "../pages/adminPages/productColor/ProductColorList";
 import ProductImageList from "../pages/adminPages/productImage/ProductImageList";
 import ProductList from "../pages/adminPages/products/ProductList";
@@ -15,8 +16,11 @@ import StockMovementList from "../pages/adminPages/stockMovement/StockMovementLi
 import SupplierList from "../pages/adminPages/supplier/SupplierList";
 import WishlistsList from "../pages/adminPages/wishlists/WishlistsList";
 import LoginPage from "../pages/auth/LoginPage";
+import RegisterPage from "../pages/auth/RegisterPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import CartPage from "../pages/storePages/CartPage";
+import CheckoutPage from "../pages/storePages/CheckoutPage";
+import MyOrdersPage from "../pages/storePages/OrderProduct/MyOrdersPage";
 import HomePage from "../pages/storePages/HomePage";
 import ProductsPage from "../pages/storePages/ProductsPage";
 import WishlistPage from "../pages/storePages/WishlistPage";
@@ -31,6 +35,7 @@ const AppRoute = () => {
       <ScrollToTop />
       <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtecedRoute />}>
         <Route
@@ -49,6 +54,7 @@ const AppRoute = () => {
             <Route path="purchase" element={<PurchaseList />} />
             <Route path="purchase/create" element={<PurchaseCreatePage />} />
             <Route path="purchase/:id" element={<PurchaseDetailPage />} />
+            <Route path="order" element={<OrderListPage />} />
             <Route path="stockMovement" element={<StockMovementList />} />
           </Route>
         </Route>
@@ -58,6 +64,8 @@ const AppRoute = () => {
         <Route index element={<HomePage />} />
         <Route path="productStore" element={<ProductsPage />} />
         <Route path="cartStore" element={<CartPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="ordersStore" element={<MyOrdersPage />} />
         <Route path="wishlistStore" element={<WishlistPage />} />
         <Route path="pageDetail" element={<ProductCardDetailPage />} />
         <Route path="pageDetail/:id" element={<ProductCardDetailPage />} />

@@ -232,7 +232,7 @@ const ProductImageList = () => {
           columns={columns}
           dataSource={filteredData}
           loading={loading}
-          scroll={{ x: "max-content" }}
+          tableLayout="fixed"
           pagination={false}
         />
       </AdminTableShell>

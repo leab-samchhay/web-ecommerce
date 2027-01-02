@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { notification } from "antd";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import MobileNavDrawer, {
   type StoreNavItem,
@@ -6,6 +7,7 @@ import MobileNavDrawer, {
 import StoreFooter from "../../components/store/StoreFooter";
 import StoreNavbar from "../../components/store/StoreNavbar";
 import { useAuth } from "../../context/AuthContext";
+import { useRealtimeUpdates } from "../../hooks/useRealtimeUpdates";
 import type { CategoryModel } from "../../model/CategoryModel";
 import { CategoryService } from "../../services/CategoryService";
 import { useAppSelector } from "../../store/hooks";
@@ -14,6 +16,7 @@ const NAV_ITEMS: StoreNavItem[] = [
   { label: "Home", to: "/" },
   { label: "Products", to: "/productStore" },
   { label: "Wishlist", to: "/wishlistStore" },
+  { label: "Orders", to: "/ordersStore" },
   { label: "Cart", to: "/cartStore" },
 ];
 
@@ -76,6 +79,23 @@ const MainLayoutStore = () => {
       cancelled = true;
     };
   }, []);
+
+  useRealtimeUpdates((evt) => {
+    if (
+      evt.type === "order_updated" &&
+      user?.id &&
+      (evt.userId ?? "").toLowerCase() === user.id.toLowerCase() &&
+      evt.data?.orderNumber &&
+      evt.data?.status &&
+      evt.data.status !== "Pending"
+    ) {
+      notification.success({
+        message: "Order Status Updated",
+        description: `Order ${evt.data.orderNumber} is now ${evt.data.status}.`,
+        placement: "topRight",
+      });
+    }
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-slate-50 to-white text-slate-900">

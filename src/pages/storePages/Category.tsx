@@ -56,6 +56,7 @@ const Category = () => {
             Shop Popular Categories
           </h2>
         </div>
+        
         <Link
           to="/productStore"
           className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 transition hover:text-blue-700"

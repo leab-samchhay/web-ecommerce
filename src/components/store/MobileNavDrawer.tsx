@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   ChevronDown,
   FolderTree,
+  History,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -145,6 +146,17 @@ const MobileNavDrawer = ({
                   <p className="m-0 text-xs text-slate-500">{roleLabel}</p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onNavigate("/ordersStore");
+                }}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
+              >
+                <History size={16} />
+                <span>Order History</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {

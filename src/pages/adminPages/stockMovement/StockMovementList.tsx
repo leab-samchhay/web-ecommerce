@@ -4,6 +4,7 @@ import type { TableColumnsType, TableProps } from "antd";
 import { Filter, RotateCcw } from "lucide-react";
 import type { PagedResponse } from "../../../api/pageResponse";
 import AdminTableShell from "../../../components/admin/AdminTableShell";
+import { useRealtimeUpdates } from "../../../hooks/useRealtimeUpdates";
 import type { ProductModel } from "../../../model/ProductModel";
 import type { StockMovementModel } from "../../../model/StockMovementModel";
 import { ProductService } from "../../../services/ProductService";
@@ -23,7 +24,7 @@ const StockMovementList = () => {
   const [searchText, setSearchText] = useState("");
   const [movementTypeFilter, setMovementTypeFilter] = useState<
     string | undefined
-  >("Purchase");
+  >(undefined);
   const [productFilter, setProductFilter] = useState<number | undefined>();
   const [dateRange, setDateRange] = useState<DateRangeValue>(null);
 
@@ -33,14 +34,14 @@ const StockMovementList = () => {
     productFilter ||
       dateRange ||
       searchText.trim() ||
-      movementTypeFilter !== "Purchase"
+      movementTypeFilter
   );
 
   const handleResetFilters = () => {
     setSearchText("");
     setProductFilter(undefined);
     setDateRange(null);
-    setMovementTypeFilter("Purchase");
+    setMovementTypeFilter(undefined);
   };
 
   useEffect(() => {
@@ -92,6 +93,15 @@ const StockMovementList = () => {
     void fetchData(1, 10);
   }, [fetchData]);
 
+  useRealtimeUpdates((evt) => {
+    if (evt.type === "catalog_updated" || evt.type === "order_updated") {
+      void fetchData(
+        paginationData?.pageNumber ?? 1,
+        paginationData?.pageSize ?? 10
+      );
+    }
+  });
+
   const columns: TableColumnsType<StockMovementModel> = [
     {
       title: "Product",
@@ -114,7 +124,15 @@ const StockMovementList = () => {
       dataIndex: "movementType",
       width: 130,
       render: (type: string | null) => (
-        <Tag color={type === "Purchase" ? "blue" : "default"}>
+        <Tag
+          color={
+            type === "Purchase"
+              ? "blue"
+              : type === "Sale"
+                ? "volcano"
+                : "default"
+          }
+        >
           {type || "-"}
         </Tag>
       ),
@@ -125,7 +143,13 @@ const StockMovementList = () => {
       width: 100,
       align: "center",
       render: (qty: number) => (
-        <span className="font-semibold text-emerald-600">+{qty}</span>
+        <span
+          className={
+            qty > 0 ? "font-semibold text-emerald-600" : "text-slate-400"
+          }
+        >
+          {qty > 0 ? `+${qty}` : "0"}
+        </span>
       ),
     },
     {
@@ -196,7 +220,7 @@ const StockMovementList = () => {
   return (
     <AdminTableShell
       title="Stock Movement History"
-      subtitle="Audit trail of inventory balance changes from purchases"
+      subtitle="Audit trail of inventory balance changes from purchases and sales"
       searchValue={searchText}
       onSearchChange={setSearchText}
       searchPlaceholder="Search product, SKU, reference ID..."
@@ -221,7 +245,10 @@ const StockMovementList = () => {
               value={movementTypeFilter}
               onChange={(val) => setMovementTypeFilter(val)}
               className="w-34"
-              options={[{ label: "Purchase", value: "Purchase" }]}
+              options={[
+                { label: "Purchase", value: "Purchase" },
+                { label: "Sale", value: "Sale" },
+              ]}
             />
 
             <Select
@@ -273,6 +300,7 @@ const StockMovementList = () => {
         loading={loading}
         onChange={onChange}
         pagination={false}
+        tableLayout="fixed"
       />
     </AdminTableShell>
   );

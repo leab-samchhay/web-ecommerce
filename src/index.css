@@ -177,6 +177,20 @@
   animation: gallery-slide-ltr 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Hide scrollbars visually while keeping scroll functionality */
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom sleek scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

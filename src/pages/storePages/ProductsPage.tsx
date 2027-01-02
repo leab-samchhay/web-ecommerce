@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Drawer, message } from "antd";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import CategorySidebar from "../../components/store/CategorySidebar";
@@ -9,6 +9,7 @@ import ProductsFilterBar, {
 } from "../../components/store/ProductsFilterBar";
 import ProductsGridSection from "../../components/store/ProductsGridSection";
 import { useStoreActions } from "../../hooks/useStoreActions";
+import { useRealtimeUpdates } from "../../hooks/useRealtimeUpdates";
 import type { CategoryModel } from "../../model/CategoryModel";
 import type { ColorModel } from "../../model/ColorModel";
 import type { ProductModel } from "../../model/ProductModel";
@@ -42,46 +43,46 @@ const ProductsPage = () => {
   const { togglingProductIds, isFavorite, toggleFavorite, handleAddToCart } =
     useStoreActions();
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadCatalog = async () => {
-      try {
-        setLoading(true);
-        const [prodRes, catRes, colorRes] = await Promise.all([
-          ProductService.getAllProducts(),
-          CategoryService.getCategoryAll(),
-          ColorService.getColorsAll(),
-        ]);
+  const loadCatalog = useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      const [prodRes, catRes, colorRes] = await Promise.all([
+        ProductService.getAllProducts(),
+        CategoryService.getCategoryAll(),
+        ColorService.getColorsAll(),
+      ]);
 
-        if (cancelled) return;
-
-        if (prodRes.success) {
-          setAllProducts((prodRes.data ?? []).filter((p) => p.isActive));
-        } else {
-          message.error(prodRes.message || "Failed to load products");
-        }
-
-        if (catRes.data?.success !== false) {
-          setCategories((catRes.data?.data ?? []).filter((c) => c.isActive));
-        }
-
-        if (colorRes.data?.success !== false) {
-          setColors((colorRes.data?.data ?? []).filter((c) => c.status === 1));
-        }
-      } catch (err) {
-        if (!cancelled) {
-          message.error(extractApiErrorMessage(err, "Failed to load products"));
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
+      if (prodRes.success) {
+        setAllProducts((prodRes.data ?? []).filter((p) => p.isActive));
+      } else if (!silent) {
+        message.error(prodRes.message || "Failed to load products");
       }
-    };
 
-    void loadCatalog();
-    return () => {
-      cancelled = true;
-    };
+      if (catRes.data?.success !== false) {
+        setCategories((catRes.data?.data ?? []).filter((c) => c.isActive));
+      }
+
+      if (colorRes.data?.success !== false) {
+        setColors((colorRes.data?.data ?? []).filter((c) => c.status === 1));
+      }
+    } catch (err) {
+      if (!silent) {
+        message.error(extractApiErrorMessage(err, "Failed to load products"));
+      }
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadCatalog();
+  }, [loadCatalog]);
+
+  useRealtimeUpdates((evt) => {
+    if (evt.type === "catalog_updated") {
+      void loadCatalog(true);
+    }
+  });
 
   const productCountByCategory = useMemo(() => {
     const counts: Record<number, number> = {};

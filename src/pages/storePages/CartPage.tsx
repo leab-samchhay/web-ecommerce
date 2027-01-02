@@ -1,8 +1,6 @@
-import { useState } from "react";
-import { Modal, message } from "antd";
+import { message } from "antd";
 import {
   ArrowRight,
-  CheckCircle2,
   Minus,
   Package,
   Plus,
@@ -10,7 +8,8 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useAppDispatch, useAppSelector } from "../../store/hooks";
 import {
   clearCart,
@@ -23,8 +22,11 @@ const STANDARD_SHIPPING_FEE = 5;
 
 const CartPage = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
   const items = useAppSelector((state) => state.cart.items);
-  const [checkoutDone, setCheckoutDone] = useState(false);
 
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = items.reduce(
@@ -37,13 +39,16 @@ const CartPage = () => {
       : STANDARD_SHIPPING_FEE;
   const total = subtotal + shipping;
 
-  const handleCheckout = () => {
-    setCheckoutDone(true);
-    dispatch(clearCart());
-    message.success("Order summary confirmed!");
+  const handleProceedCheckout = () => {
+    if (!isAuthenticated) {
+      message.warning("Please sign in first to proceed with checkout");
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    navigate("/checkout");
   };
 
-  if (items.length === 0 && !checkoutDone) {
+  if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-3xl border border-slate-200/80 bg-white px-6 py-16 text-center shadow-2xs">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
@@ -67,34 +72,6 @@ const CartPage = () => {
 
   return (
     <div className="space-y-6">
-      <Modal
-        open={checkoutDone}
-        onCancel={() => setCheckoutDone(false)}
-        footer={null}
-        centered
-      >
-        <div className="flex flex-col items-center py-4 text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-            <CheckCircle2 size={32} />
-          </div>
-          <h2 className="text-xl font-bold text-slate-900">
-            Thank You for Your Order!
-          </h2>
-          <p className="mt-2 text-sm text-slate-500">
-            Your cart items have been recorded. Continue exploring more products
-            or manage your saved favorites.
-          </p>
-          <div className="mt-6 flex gap-3">
-            <Link
-              to="/productStore"
-              onClick={() => setCheckoutDone(false)}
-              className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-            >
-              Continue Shopping
-            </Link>
-          </div>
-        </div>
-      </Modal>
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -264,7 +241,7 @@ const CartPage = () => {
 
           <button
             type="button"
-            onClick={handleCheckout}
+            onClick={handleProceedCheckout}
             className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700 active:scale-[0.98]"
           >
             <span>Proceed to Checkout</span>

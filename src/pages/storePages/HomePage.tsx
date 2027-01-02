@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   Headphones,
@@ -11,6 +11,7 @@ import { Link, useNavigate } from "react-router-dom";
 import ProductCard from "../../components/store/ProductCard";
 import ProductDetailModal from "../../components/store/ProductDetailModal";
 import { useStoreActions } from "../../hooks/useStoreActions";
+import { useRealtimeUpdates } from "../../hooks/useRealtimeUpdates";
 import type { ProductModel } from "../../model/ProductModel";
 import { ProductService } from "../../services/ProductService";
 import Category from "./Category";
@@ -54,27 +55,30 @@ const HomePage = () => {
     handleAddToCart,
   } = useStoreActions();
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadFeatured = async () => {
-      try {
-        setLoading(true);
-        const res = await ProductService.getProducts(1, 8);
-        if (!cancelled && res.success) {
-          const active = (res.data?.data ?? []).filter((p) => p.isActive);
-          setFeaturedProducts(active);
-        }
-      } catch {
-        if (!cancelled) setFeaturedProducts([]);
-      } finally {
-        if (!cancelled) setLoading(false);
+  const loadFeatured = useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      const res = await ProductService.getProducts(1, 8);
+      if (res.success) {
+        const active = (res.data?.data ?? []).filter((p) => p.isActive);
+        setFeaturedProducts(active);
       }
-    };
-    void loadFeatured();
-    return () => {
-      cancelled = true;
-    };
+    } catch {
+      if (!silent) setFeaturedProducts([]);
+    } finally {
+      if (!silent) setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadFeatured();
+  }, [loadFeatured]);
+
+  useRealtimeUpdates((evt) => {
+    if (evt.type === "catalog_updated") {
+      void loadFeatured(true);
+    }
+  });
 
   return (
     <div className="space-y-12 pb-4">
