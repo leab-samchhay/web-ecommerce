@@ -247,7 +247,6 @@ const PurchaseList = () => {
 
       <AdminTableShell
         title="Purchase List"
-        subtitle="Manage supplier purchase orders, receiving, and payment totals"
         searchValue={searchText}
         onSearchChange={setSearchText}
         searchPlaceholder="Search invoice number or supplier..."

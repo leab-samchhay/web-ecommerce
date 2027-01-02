@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Drawer, message } from "antd";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import CategorySidebar from "../../components/store/CategorySidebar";
 import ColorFilter from "../../components/store/ColorFilter";
 import ProductDetailModal from "../../components/store/ProductDetailModal";
@@ -18,6 +18,7 @@ import { ProductService } from "../../services/ProductService";
 import { extractApiErrorMessage } from "../../utils/apiError";
 
 const ProductsPage = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchText = searchParams.get("q") ?? "";
   const selectedCategory = searchParams.get("category") ?? "all";
@@ -280,7 +281,7 @@ const ProductsPage = () => {
             togglingProductIds={togglingProductIds}
             isFavorite={isFavorite}
             onToggleFavorite={(id) => void toggleFavorite(id)}
-            onAddToCart={(p) => handleAddToCart(p)}
+            onAddToCart={(p) => navigate(`/pageDetail/${p.id}`, { state: { product: p } })}
             onQuickView={setQuickViewProduct}
             onResetFilters={resetFilters}
             onPageChange={(page, size) => {

@@ -23,6 +23,7 @@ import WishlistPage from "../pages/storePages/WishlistPage";
 import AdminRoute from "./AdminRoute";
 import ProtecedRoute from "./ProtecedRoute";
 import ScrollToTop from "../components/ScrollToTop";
+import ProductCardDetailPage from "../pages/storePages/ProductCartDetail/ProductCardDetailPage";
 
 const AppRoute = () => {
   return (
@@ -58,6 +59,8 @@ const AppRoute = () => {
         <Route path="productStore" element={<ProductsPage />} />
         <Route path="cartStore" element={<CartPage />} />
         <Route path="wishlistStore" element={<WishlistPage />} />
+        <Route path="pageDetail" element={<ProductCardDetailPage />} />
+        <Route path="pageDetail/:id" element={<ProductCardDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       </Routes>

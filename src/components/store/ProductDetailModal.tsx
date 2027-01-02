@@ -21,9 +21,9 @@ interface ProductDetailModalProps {
   isTogglingFavorite?: boolean;
   onClose: () => void;
   onToggleFavorite: (productId: number) => void;
-  onAddToCart: (
+  onAddToCart:(
     product: ProductModel,
-    options?: { quantity?: number; color?: ProductColorModel | null }
+    options?: { quantity?: number;color?: ProductColorModel | null }
   ) => void;
 }
 

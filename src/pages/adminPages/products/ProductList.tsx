@@ -134,23 +134,10 @@ const ProductList: React.FC = () => {
             </div>
             <div className="min-w-0">
               <p className="m-0 truncate font-medium text-slate-900">{name}</p>
-              <p className="m-0 text-xs text-slate-400">
-                SKU: {record.sku || "-"}
-                {record.barcode ? ` • Barcode: ${record.barcode}` : ""}
-              </p>
             </div>
           </div>
         );
       },
-    },
-    {
-      title: "Barcode",
-      dataIndex: "barcode",
-      render: (barcode: string | null | undefined) => (
-        <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-600">
-          {barcode || "-"}
-        </code>
-      ),
     },
     {
       title: "Category",

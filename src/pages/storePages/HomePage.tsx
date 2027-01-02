@@ -7,7 +7,7 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ProductCard from "../../components/store/ProductCard";
 import ProductDetailModal from "../../components/store/ProductDetailModal";
 import { useStoreActions } from "../../hooks/useStoreActions";
@@ -40,6 +40,7 @@ const TRUST_FEATURES = [
 ];
 
 const HomePage = () => {
+  const navigate = useNavigate();
   const [featuredProducts, setFeaturedProducts] = useState<ProductModel[]>([]);
   const [loading, setLoading] = useState(true);
   const [quickViewProduct, setQuickViewProduct] = useState<ProductModel | null>(
@@ -142,7 +143,7 @@ const HomePage = () => {
                 isFavorite={isFavorite(product.id)}
                 isTogglingFavorite={togglingProductIds.includes(product.id)}
                 onToggleFavorite={(id) => void toggleFavorite(id)}
-                onAddToCart={(p) => handleAddToCart(p)}
+                onAddToCart={(p) => navigate(`/pageDetail/${p.id}`, { state: { product: p } })}
                 onQuickView={setQuickViewProduct}
               />
             ))}
